@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+:root {
+  --brand-navy: #244976;
+  --brand-navy-hover: #1b385c;
+  --brand-navy-dark: #132740;
+  --brand-navy-deep: #0f2036;
+  --brand-steel: #767e80;
+  --brand-silver: #b4b8bb;
+  --brand-platinum: #e2e4e3;
+  --surface-canvas: #f7f8fa;
+  --surface-white: #ffffff;
+  --surface-stone: #eff2f5;
+  --border-hairline: #dce1e8;
+  --ink-primary: #0f2036;
+  --ink-secondary: #465466;
+  --ink-muted: #6c7785;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-ibm-sans), var(--font-ibm-arabic), system-ui, -apple-system, sans-serif;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+    /* Ensure no element escapes viewport */
+    max-width: 100vw;
+  }
+
+  button,
+  a,
+  [role="button"],
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  img,
+  video,
+  svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  [dir="rtl"] {
+    font-family: var(--font-ibm-arabic), var(--font-ibm-sans), system-ui, sans-serif;
+  }
+
+  [dir="ltr"] {
+    font-family: var(--font-ibm-sans), var(--font-ibm-arabic), system-ui, sans-serif;
+  }
+}
+
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+.font-mono-tech {
+  font-family: var(--font-ibm-mono), var(--font-ibm-arabic), var(--font-ibm-sans), ui-monospace, SFMono-Regular, monospace;
+}
+
+[dir="rtl"] .font-mono-tech {
+  letter-spacing: 0;
+}
+
+/* Subtle architectural blueprint hairline grid for selected corporate bands */
+.bg-architectural-grid {
+  background-image:
+    linear-gradient(to right, rgba(36, 73, 118, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(36, 73, 118, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.bg-architectural-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(226, 228, 227, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(226, 228, 227, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Prevent sticky hover transforms on touch devices */
+@media (hover: none) {
+  .group:hover [class*="group-hover:scale-"],
+  .group:hover [class*="group-hover:translate-"] {
+    transform: none;
+  }
+}

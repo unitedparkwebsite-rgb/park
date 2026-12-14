@@ -1,0 +1,26 @@
+/node_modules
+/.next
+/.git
+/.agents
+/.claude
+/.cursor
+/.vercel
+/.env
+/.env.*
+/extracted_assets
+/MP4
+/test_crops
+/scripts
+/supabase
+*.orig.mp4
+*.pdf
+/*.png
+/*.jpg
+/*.jpeg
+/*.webp
+/*.log
+/*.txt
+/test-vid.html
+/public/test_logos.html
+/صور بدون خلفية
+/صور شركات عالميه بدون خلفية
