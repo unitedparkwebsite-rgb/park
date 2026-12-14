@@ -538,7 +538,7 @@ export default async function ParkPumpsPage({
                       <div className="mt-5 border-t border-[#DCE1E8]/70 pt-3">
                         <Link
                           href={`/${locale}/request-service?sector=park-pumps`}
-                          className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] font-bold text-[#244976] transition-colors hover:text-[#0F2036]"
+                          className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] font-bold text-[#244976] transition-colors hover:text-[#0F2036] max-lg:min-h-[44px]"
                         >
                           <span>{isRtl ? "طلب مواصفات فنية أو فحص" : "Request Technical Specs"}</span>
                           <Arrow className="h-3 w-3 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />

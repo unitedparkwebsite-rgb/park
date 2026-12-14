@@ -169,7 +169,7 @@ export function PumpsTechnicalHero({ locale, title, description }: PumpsTechnica
 
           <a
             href="#products-catalog"
-            className="group inline-flex items-center gap-1.5 font-mono-tech text-xs text-[#38BDF8] hover:text-white transition-colors"
+            className="group inline-flex items-center gap-1.5 font-mono-tech text-xs text-[#38BDF8] hover:text-white transition-colors max-lg:min-h-[44px]"
           >
             <span>{isRtl ? "الانتقال إلى الكتالوج الفني" : "Jump to Catalog"}</span>
             <ArrowDown className="h-3.5 w-3.5 transition-transform group-hover:translate-y-0.5" />

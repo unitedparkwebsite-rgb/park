@@ -50,24 +50,24 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             </p>
             <ul className="mt-4 space-y-0.5 text-sm text-[#E2E4E3]/85 lg:space-y-2.5">
               <li>
-                <Link href={`/${locale}`} className="inline-flex min-h-[40px] items-center hover:text-white lg:min-h-0">
+                <Link href={`/${locale}`} className="inline-flex min-h-[44px] items-center hover:text-white lg:min-h-0">
                   {isRtl ? "الرئيسية" : "Home"}
                 </Link>
               </li>
               <li>
-                <Link href={`/${locale}/about`} className="inline-flex min-h-[40px] items-center hover:text-white lg:min-h-0">
+                <Link href={`/${locale}/about`} className="inline-flex min-h-[44px] items-center hover:text-white lg:min-h-0">
                   {isRtl ? "من نحن والملف المؤسسي" : "About Us & Corporate Profile"}
                 </Link>
               </li>
               <li>
-                <Link href={`/${locale}/projects`} className="inline-flex min-h-[40px] items-center hover:text-white lg:min-h-0">
+                <Link href={`/${locale}/projects`} className="inline-flex min-h-[44px] items-center hover:text-white lg:min-h-0">
                   {isRtl
                     ? `سجل المشاريع (${PROJECTS.length} سجلاً)`
                     : `Our Projects (${PROJECTS.length} Records)`}
                 </Link>
               </li>
               <li>
-                <Link href={`/${locale}/partners`} className="inline-flex min-h-[40px] items-center hover:text-white lg:min-h-0">
+                <Link href={`/${locale}/partners`} className="inline-flex min-h-[44px] items-center hover:text-white lg:min-h-0">
                   {isRtl ? "الشركاء والعملاء" : "Partners & Clients"}
                 </Link>
               </li>
@@ -81,7 +81,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             </p>
             <ul className="mt-4 space-y-0.5 text-sm text-[#E2E4E3]/85 lg:space-y-2.5">
               <li>
-                <Link href={`/${locale}/businesses`} className="inline-flex min-h-[40px] items-center hover:text-white lg:min-h-0">
+                <Link href={`/${locale}/businesses`} className="inline-flex min-h-[44px] items-center hover:text-white lg:min-h-0">
                   {isRtl ? "نظرة شاملة على القطاعات" : "Group Sectors Overview"}
                 </Link>
               </li>
@@ -89,7 +89,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                 <li key={sec.id}>
                   <Link
                     href={`/${locale}/businesses/${sec.slug}`}
-                    className="inline-flex min-h-[40px] items-center hover:text-white lg:min-h-0"
+                    className="inline-flex min-h-[44px] items-center hover:text-white lg:min-h-0"
                   >
                     {sec.code} · {isRtl ? sec.nameAr : sec.nameEn}
                   </Link>
@@ -115,7 +115,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                 <a
                   href="tel:+966126604411"
                   dir="ltr"
-                  className="inline-flex min-h-[40px] items-center font-mono-tech hover:text-white lg:min-h-0 [direction:ltr] [unicode-bidi:isolate]"
+                  className="inline-flex min-h-[44px] items-center font-mono-tech hover:text-white lg:min-h-0 [direction:ltr] [unicode-bidi:isolate]"
                 >
                   <bdi dir="ltr">{COMPANY_INFO.phone}</bdi>
                 </a>
@@ -124,7 +124,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                 <Mail className="h-4 w-4 shrink-0 text-[#B4B8BB]" />
                 <a
                   href={`mailto:${COMPANY_INFO.email}`}
-                  className="inline-flex min-h-[40px] items-center font-mono-tech hover:text-white lg:min-h-0"
+                  className="inline-flex min-h-[44px] items-center font-mono-tech hover:text-white lg:min-h-0"
                 >
                   {COMPANY_INFO.email}
                 </a>
@@ -141,7 +141,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <div className="mt-6 border-t border-white/10 pt-4">
               <Link
                 href={`/${locale}/contact`}
-                className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-[#E2E4E3] hover:text-white lg:min-h-0"
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#E2E4E3] hover:text-white lg:min-h-0"
               >
                 <span>{isRtl ? "بيانات التواصل والموقع" : "Contact & Location"}</span>
                 <ArrowIcon className="h-3.5 w-3.5" />

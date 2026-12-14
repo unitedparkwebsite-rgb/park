@@ -524,7 +524,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
               </div>
               <Link
                 href={`/${locale}/partners`}
-                className="group inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#244976] hover:text-[#0F2036]"
+                className="group inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#244976] hover:text-[#0F2036] max-lg:min-h-[44px]"
               >
                 <span>
                   {isRtl ? "استعراض ملف الشركاء والعملاء" : "View Partners & Clients Profile"}

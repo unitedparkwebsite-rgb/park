@@ -533,7 +533,15 @@ export function KingdomPresenceMap({ locale }: KingdomPresenceMapProps) {
                         <div
                           className={`absolute ${
                             pos && pos.y > 75 ? "bottom-7" : "top-7"
-                          } whitespace-nowrap rounded-xs border px-2 py-0.5 font-mono-tech text-[10px] font-bold backdrop-blur-md transition-all ${
+                          } ${
+                            pos.x > 65
+                              ? "max-sm:right-0"
+                              : pos.x < 35
+                              ? "max-sm:left-0"
+                              : ""
+                          } ${
+                            isStrategic && !isHq && !isSelected ? "max-sm:hidden" : ""
+                          } whitespace-nowrap max-sm:whitespace-normal max-sm:max-w-[140px] max-sm:text-center max-sm:leading-tight rounded-xs border px-2 py-0.5 font-mono-tech text-[10px] font-bold backdrop-blur-md transition-all ${
                             isSelected
                               ? "border-amber-400/80 bg-amber-500/20 text-amber-200 shadow-md"
                               : isHq
@@ -654,7 +662,7 @@ export function KingdomPresenceMap({ locale }: KingdomPresenceMapProps) {
                 <div className="mt-6 border-t border-white/10 pt-5">
                   <Link
                     href={`/${locale}/request-service?hub=${selectedHub.id}`}
-                    className="group flex w-full items-center justify-center gap-2 rounded-xs bg-[#244976] px-4 py-2.5 text-center font-mono-tech text-xs font-semibold text-white shadow-sm transition-colors hover:bg-sky-600 focus:outline-none"
+                    className="group flex w-full items-center justify-center gap-2 rounded-xs bg-[#244976] px-4 py-2.5 text-center font-mono-tech text-xs font-semibold text-white shadow-sm transition-colors hover:bg-sky-600 focus:outline-none max-lg:min-h-[44px]"
                   >
                     <span>
                       {isRtl

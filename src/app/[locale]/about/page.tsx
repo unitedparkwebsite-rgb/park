@@ -251,7 +251,7 @@ export default async function AboutPage({
                 <div className="mt-6 border-t border-[#DCE1E8]/70 pt-4">
                   <Link
                     href={`/${locale}/businesses/${sec.slug}`}
-                    className="inline-flex items-center gap-2 text-xs font-semibold text-[#244976] hover:underline"
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-[#244976] hover:underline max-lg:min-h-[44px]"
                   >
                     <span>{isRtl ? "عرض تفاصيل القطاع" : "View Sector Details"}</span>
                     <Arrow className="h-3.5 w-3.5" />

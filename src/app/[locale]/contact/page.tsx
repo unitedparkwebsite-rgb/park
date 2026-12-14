@@ -80,7 +80,7 @@ export default async function ContactPage({
               <a
                 href="tel:+966126604411"
                 dir="ltr"
-                className="mt-2 inline-block font-mono-tech text-lg font-semibold text-[#0F2036] hover:text-[#244976] [direction:ltr] [unicode-bidi:isolate]"
+                className="mt-2 inline-block font-mono-tech text-lg font-semibold text-[#0F2036] hover:text-[#244976] [direction:ltr] [unicode-bidi:isolate] max-lg:inline-flex max-lg:min-h-[44px] max-lg:items-center"
               >
                 <bdi dir="ltr">{COMPANY_INFO.phone}</bdi>
               </a>
@@ -101,7 +101,7 @@ export default async function ContactPage({
               </p>
               <a
                 href={`mailto:${COMPANY_INFO.email}`}
-                className="mt-2 inline-block font-mono-tech text-lg font-semibold text-[#0F2036] hover:text-[#244976]"
+                className="mt-2 inline-block font-mono-tech text-lg font-semibold text-[#0F2036] hover:text-[#244976] max-lg:inline-flex max-lg:min-h-[44px] max-lg:items-center"
               >
                 {COMPANY_INFO.email}
               </a>

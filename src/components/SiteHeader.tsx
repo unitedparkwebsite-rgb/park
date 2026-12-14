@@ -315,7 +315,9 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                   <a
                     href="tel:+966126604411"
                     dir="ltr"
-                    className="inline-flex min-h-[44px] items-center text-[#0F2036] hover:text-[#244976] [direction:ltr] [unicode-bidi:isolate]"
+                    className={`inline-flex min-h-[44px] items-center text-[#0F2036] hover:text-[#244976] [direction:ltr] [unicode-bidi:isolate] ${
+                      isRtl ? "justify-end" : ""
+                    }`}
                   >
                     <bdi dir="ltr">+966 12 6604411</bdi>
                   </a>
