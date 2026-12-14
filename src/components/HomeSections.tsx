@@ -42,7 +42,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
               <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
                 {isRtl ? "نبذة عن المجموعة" : "CORPORATE HERITAGE"}
               </p>
-              <div className="mt-5 flex flex-col items-start gap-2 sm:flex-row sm:items-baseline sm:gap-4">
+              <div className="mt-5 flex flex-col items-start gap-2 sm:flex-row sm:items-baseline sm:gap-4 lg:flex-col lg:items-start lg:gap-2 xl:flex-row xl:items-baseline xl:gap-4">
                 <span className="font-mono-tech text-5xl font-semibold tracking-tight text-[#0F2036] sm:text-6xl">
                   1989
                 </span>
