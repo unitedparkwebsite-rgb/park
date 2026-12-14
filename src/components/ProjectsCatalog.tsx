@@ -353,7 +353,7 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
             {photographedFiltered.length > 6 && compactFiltered.length > 0 && (
               <a
                 href="#compact-project-registry"
-                className="font-semibold text-[#244976] hover:underline"
+                className="font-semibold text-[#244976] hover:underline max-lg:inline-flex max-lg:min-h-[44px] max-lg:items-center"
               >
                 {isRtl
                   ? `السجلات الهندسية الإضافية (${compactFiltered.length}) ↓`

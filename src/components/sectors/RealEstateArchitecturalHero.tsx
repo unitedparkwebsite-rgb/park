@@ -172,7 +172,7 @@ export function RealEstateArchitecturalHero({ locale, title, description }: Real
 
           <a
             href="#sector-details"
-            className="group inline-flex items-center gap-1.5 font-mono-tech text-[11px] text-sky-300 hover:text-white transition-colors"
+            className="group inline-flex items-center gap-1.5 font-mono-tech text-[11px] text-sky-300 hover:text-white transition-colors max-lg:min-h-[44px]"
           >
             <span>{isRtl ? "الاستراتيجية ومحفظة المشاريع" : "Strategy & Projects"}</span>
             <ArrowDown className="h-3.5 w-3.5 transition-transform group-hover:translate-y-0.5" />

@@ -113,7 +113,7 @@ export default async function ProjectDetailPage({
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border border-[#DCE1E8] bg-white p-4">
             <Link
               href={`/${locale}/projects`}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-[#244976] hover:text-[#0F2036]"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-[#244976] hover:text-[#0F2036] max-lg:min-h-[44px]"
             >
               <span>
                 {isRtl ? "العودة إلى سجل المشاريع" : "Back to Projects Registry"}

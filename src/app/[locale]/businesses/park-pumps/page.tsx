@@ -494,7 +494,7 @@ export default async function ParkPumpsPage({
 
                   <Link
                     href={`/${locale}/request-service?sector=park-pumps`}
-                    className="inline-flex h-10 items-center justify-center gap-2 border border-[#244976] bg-white px-5 text-xs font-semibold text-[#244976] transition-colors hover:bg-[#244976] hover:text-white"
+                    className="inline-flex h-10 items-center justify-center gap-2 border border-[#244976] bg-white px-5 text-xs font-semibold text-[#244976] transition-colors hover:bg-[#244976] hover:text-white max-lg:h-11"
                   >
                     <span>{isRtl ? `طلب تسعير منتجات ${portfolio.brand}` : `Inquire About ${portfolio.brand}`}</span>
                     <Arrow className="h-3.5 w-3.5" />
@@ -570,7 +570,7 @@ export default async function ParkPumpsPage({
             </div>
             <Link
               href={`/${locale}/projects`}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-[#244976] hover:underline"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-[#244976] hover:underline max-lg:min-h-[44px]"
             >
               <span>
                 {isRtl

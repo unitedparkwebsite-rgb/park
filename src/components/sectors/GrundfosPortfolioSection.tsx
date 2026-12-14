@@ -214,7 +214,7 @@ export function GrundfosPortfolioSection({
 
         <Link
           href={`/${locale}/request-service?sector=park-pumps`}
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 border border-[#244976] bg-white px-5 text-xs font-semibold text-[#244976] transition-colors hover:bg-[#244976] hover:text-white"
+          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 border border-[#244976] bg-white px-5 text-xs font-semibold text-[#244976] transition-colors hover:bg-[#244976] hover:text-white max-lg:h-11"
         >
           <span>
             {isRtl ? "طلب تسعير منتجات Grundfos" : "Inquire About Grundfos"}
