@@ -1,5 +1,6 @@
 import { getAuthenticatedAdmin } from "@/lib/supabase/admin-auth";
 import { createAdminServiceClient } from "@/lib/supabase/server-ssr";
+import { isSchemaMissingError } from "@/lib/supabase/admin-phase-b";
 
 export interface WeekDelta {
   hasComparison: boolean;
@@ -131,12 +132,13 @@ export async function getDashboardInsights(): Promise<DashboardInsights> {
 
   const adminService = createAdminServiceClient();
 
-  const [requestsRes, logsRes] = await Promise.all([
+  const [initialRequestsRes, logsRes] = await Promise.all([
     adminService
       .from("service_requests")
       .select(
         "id, request_number, customer_name, company_name, service_category, status, created_at, updated_at"
       )
+      .is("archived_at", null)
       .order("created_at", { ascending: false }),
     adminService
       .from("request_status_logs")
@@ -146,6 +148,16 @@ export async function getDashboardInsights(): Promise<DashboardInsights> {
       .order("created_at", { ascending: false })
       .limit(8),
   ]);
+
+  let requestsRes = initialRequestsRes;
+  if (requestsRes.error && isSchemaMissingError(requestsRes.error)) {
+    requestsRes = await adminService
+      .from("service_requests")
+      .select(
+        "id, request_number, customer_name, company_name, service_category, status, created_at, updated_at"
+      )
+      .order("created_at", { ascending: false });
+  }
 
   if (requestsRes.error || !requestsRes.data) {
     console.error("[DashboardInsights Requests Error]:", requestsRes.error);
