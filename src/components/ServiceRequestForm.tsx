@@ -14,7 +14,7 @@ import {
   Copy,
   Check,
 } from "lucide-react";
-import { GROUP_SECTORS } from "@/data/company";
+import { COMPANY_INFO, GROUP_SECTORS } from "@/data/company";
 import type { Locale } from "@/lib/i18n";
 import { supabaseClient } from "@/lib/supabase/client";
 import {
@@ -485,7 +485,19 @@ export function ServiceRequestForm({ locale }: { locale: Locale }) {
             {isRtl ? "تقديم طلب خدمة إضافي" : "Submit Another Service Request"}
           </button>
 
-          <div className="flex items-center gap-4 text-xs font-mono-tech text-[#465466]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-mono-tech text-[#465466]">
+            <a
+              href={`tel:${COMPANY_INFO.unifiedPhone}`}
+              className="inline-flex items-center gap-1.5 font-semibold text-[#0F2036] hover:text-[#244976]"
+            >
+              <span className="font-sans font-medium text-[#767E80]">
+                {isRtl ? "الرقم الموحد:" : "Unified:"}
+              </span>
+              <bdi dir="ltr" className="[direction:ltr] [unicode-bidi:isolate]">
+                {COMPANY_INFO.unifiedPhone}
+              </bdi>
+            </a>
+            <span className="text-[#B4B8BB]">|</span>
             <a
               href="tel:+966126604411"
               dir="ltr"

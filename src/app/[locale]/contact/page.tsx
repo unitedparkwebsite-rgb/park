@@ -75,15 +75,28 @@ export default async function ContactPage({
             <div className="bg-white p-7">
               <Phone className="h-5 w-5 text-[#244976]" />
               <p className="mt-4 font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
-                {isRtl ? "الهاتف والفاكس" : "TELEPHONE & FAX"}
+                {isRtl ? "الرقم الموحد والهاتف" : "UNIFIED NUMBER & TELEPHONE"}
               </p>
               <a
-                href="tel:+966126604411"
-                dir="ltr"
-                className="mt-2 inline-block font-mono-tech text-lg font-semibold text-[#0F2036] hover:text-[#244976] [direction:ltr] [unicode-bidi:isolate] max-lg:inline-flex max-lg:min-h-[44px] max-lg:items-center"
+                href={`tel:${COMPANY_INFO.unifiedPhone}`}
+                className="mt-2 inline-flex items-baseline gap-2 font-mono-tech text-xl font-bold text-[#244976] hover:text-[#0F2036] max-lg:min-h-[44px] max-lg:items-center"
               >
-                <bdi dir="ltr">{COMPANY_INFO.phone}</bdi>
+                <span className="font-sans text-xs font-medium text-[#767E80]">
+                  {isRtl ? "الرقم الموحد:" : "Unified:"}
+                </span>
+                <bdi dir="ltr" className="[direction:ltr] [unicode-bidi:isolate]">
+                  {COMPANY_INFO.unifiedPhone}
+                </bdi>
               </a>
+              <div>
+                <a
+                  href="tel:+966126604411"
+                  dir="ltr"
+                  className="mt-1 inline-block font-mono-tech text-lg font-semibold text-[#0F2036] hover:text-[#244976] [direction:ltr] [unicode-bidi:isolate] max-lg:inline-flex max-lg:min-h-[44px] max-lg:items-center"
+                >
+                  <bdi dir="ltr">{COMPANY_INFO.phone}</bdi>
+                </a>
+              </div>
               <p className="mt-2 text-xs text-[#465466]">
                 <span className="me-1.5 font-mono-tech uppercase text-[#767E80]">
                   {isRtl ? "فاكس:" : "Fax:"}

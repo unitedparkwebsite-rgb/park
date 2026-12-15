@@ -185,6 +185,7 @@ export const COMPANY_INFO = {
   coverageRegionsEn: ["Riyadh Region", "Makkah Region", "Eastern Province", "Southern Region"],
   coverageRegionsAr: ["منطقة الرياض", "منطقة مكة المكرمة", "المنطقة الشرقية", "المنطقة الجنوبية"],
   phone: "+966 12 6604411",
+  unifiedPhone: "920022190",
   fax: "+966 12 6695276",
   email: "info@park.com.sa",
   website: "https://www.park.com.sa",

@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, X } from "lucide-react";
-import { GROUP_SECTORS } from "@/data/company";
+import { COMPANY_INFO, GROUP_SECTORS } from "@/data/company";
 import { NAV_ITEMS, UI_COPY, type Locale } from "@/lib/i18n";
 
 export function SiteHeader({ locale }: { locale: Locale }) {
@@ -113,6 +113,18 @@ export function SiteHeader({ locale }: { locale: Locale }) {
               : "UNITED PARK GROUP · KINGDOM OF SAUDI ARABIA · ESTABLISHED JEDDAH 1989"}
           </span>
           <div className="flex items-center gap-5 font-mono-tech">
+            <a
+              href={`tel:${COMPANY_INFO.unifiedPhone}`}
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-[#244976]"
+            >
+              <span className="font-sans text-[#767E80]">
+                {isRtl ? "الرقم الموحد:" : "Unified:"}
+              </span>
+              <bdi dir="ltr" className="font-semibold text-[#0F2036] [direction:ltr] [unicode-bidi:isolate]">
+                {COMPANY_INFO.unifiedPhone}
+              </bdi>
+            </a>
+            <span className="text-[#B4B8BB]">|</span>
             <a
               href="tel:+966126604411"
               dir="ltr"
@@ -313,6 +325,17 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                   {isRtl ? "التواصل المباشر" : "Direct Contact"}
                 </p>
                 <div className="flex flex-col gap-0.5 ps-3 font-mono-tech">
+                  <a
+                    href={`tel:${COMPANY_INFO.unifiedPhone}`}
+                    className="inline-flex min-h-[44px] items-center gap-2 text-[#0F2036] hover:text-[#244976]"
+                  >
+                    <span className="font-sans text-xs font-medium text-[#767E80]">
+                      {isRtl ? "الرقم الموحد:" : "Unified:"}
+                    </span>
+                    <bdi dir="ltr" className="font-semibold [direction:ltr] [unicode-bidi:isolate]">
+                      {COMPANY_INFO.unifiedPhone}
+                    </bdi>
+                  </a>
                   <a
                     href="tel:+966126604411"
                     dir="ltr"

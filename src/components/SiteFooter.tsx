@@ -114,6 +114,20 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               <li className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 shrink-0 text-[#B4B8BB]" />
                 <a
+                  href={`tel:${COMPANY_INFO.unifiedPhone}`}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white lg:min-h-0"
+                >
+                  <span className="text-xs text-[#B4B8BB]">
+                    {isRtl ? "الرقم الموحد:" : "Unified:"}
+                  </span>
+                  <bdi dir="ltr" className="font-mono-tech font-semibold text-white [direction:ltr] [unicode-bidi:isolate]">
+                    {COMPANY_INFO.unifiedPhone}
+                  </bdi>
+                </a>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Phone className="h-4 w-4 shrink-0 text-[#B4B8BB]" />
+                <a
                   href="tel:+966126604411"
                   dir="ltr"
                   className="inline-flex min-h-[44px] items-center font-mono-tech hover:text-white lg:min-h-0 [direction:ltr] [unicode-bidi:isolate]"

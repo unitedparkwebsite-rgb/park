@@ -56,6 +56,21 @@ export default async function RequestServicePage({
               <dl className="mt-4 space-y-4 text-sm">
                 <div>
                   <dt className="text-xs text-[#767E80]">
+                    {isRtl ? "الرقم الموحد" : "Unified Number"}
+                  </dt>
+                  <dd className="mt-1 font-mono-tech text-base font-bold text-[#244976]">
+                    <a
+                      href={`tel:${COMPANY_INFO.unifiedPhone}`}
+                      className="hover:text-[#0F2036] max-lg:inline-flex max-lg:min-h-[44px] max-lg:items-center"
+                    >
+                      <bdi dir="ltr" className="[direction:ltr] [unicode-bidi:isolate]">
+                        {COMPANY_INFO.unifiedPhone}
+                      </bdi>
+                    </a>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-[#767E80]">
                     {isRtl ? "الهاتف" : "Phone"}
                   </dt>
                   <dd className="mt-1 font-mono-tech font-semibold text-[#0F2036]">
