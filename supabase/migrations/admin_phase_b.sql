@@ -1,3 +1,5 @@
+begin;
+
 -- ==============================================================================
 -- UNITED PARK GROUP — ADMIN PORTAL PHASE B
 -- Migration: admin_phase_b.sql
@@ -65,3 +67,5 @@ alter table public.admin_audit_log enable row level security;
 
 revoke all on table public.admin_audit_log from public, anon, authenticated;
 grant all on table public.admin_audit_log to service_role;
+
+commit;
