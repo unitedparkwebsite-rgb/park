@@ -75,36 +75,44 @@ export default async function ContactPage({
             <div className="bg-white p-7">
               <Phone className="h-5 w-5 text-[#244976]" />
               <p className="mt-4 font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
-                {isRtl ? "الرقم الموحد والهاتف" : "UNIFIED NUMBER & TELEPHONE"}
+                {isRtl ? "الرقم الموحد" : "UNIFIED NUMBER"}
               </p>
               <a
                 href={`tel:${COMPANY_INFO.unifiedPhone}`}
-                className="mt-2 inline-flex items-baseline gap-2 font-mono-tech text-xl font-bold text-[#244976] hover:text-[#0F2036] max-lg:min-h-[44px] max-lg:items-center"
+                dir="ltr"
+                className="mt-2 inline-block font-mono-tech text-xl font-semibold tracking-wide text-[#0F2036] hover:text-[#244976] [direction:ltr] [unicode-bidi:isolate] max-lg:inline-flex max-lg:min-h-[44px] max-lg:items-center"
               >
-                <span className="font-sans text-xs font-medium text-[#767E80]">
-                  {isRtl ? "الرقم الموحد:" : "Unified:"}
-                </span>
-                <bdi dir="ltr" className="[direction:ltr] [unicode-bidi:isolate]">
-                  {COMPANY_INFO.unifiedPhone}
-                </bdi>
+                <bdi dir="ltr">{COMPANY_INFO.unifiedPhone}</bdi>
               </a>
-              <div>
-                <a
-                  href="tel:+966126604411"
-                  dir="ltr"
-                  className="mt-1 inline-block font-mono-tech text-lg font-semibold text-[#0F2036] hover:text-[#244976] [direction:ltr] [unicode-bidi:isolate] max-lg:inline-flex max-lg:min-h-[44px] max-lg:items-center"
-                >
-                  <bdi dir="ltr">{COMPANY_INFO.phone}</bdi>
-                </a>
-              </div>
-              <p className="mt-2 text-xs text-[#465466]">
-                <span className="me-1.5 font-mono-tech uppercase text-[#767E80]">
-                  {isRtl ? "فاكس:" : "Fax:"}
-                </span>
-                <bdi dir="ltr" className="font-mono-tech font-medium text-[#0F2036] [direction:ltr] [unicode-bidi:isolate]">
-                  {COMPANY_INFO.fax}
-                </bdi>
-              </p>
+              <dl className="mt-3 space-y-1.5 border-t border-[#DCE1E8] pt-3 text-xs max-lg:space-y-0">
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-[#767E80]">
+                    {isRtl ? "الهاتف" : "Phone"}
+                  </dt>
+                  <dd>
+                    <a
+                      href="tel:+966126604411"
+                      dir="ltr"
+                      className="font-mono-tech font-medium tabular-nums text-[#0F2036] hover:text-[#244976] [direction:ltr] [unicode-bidi:isolate] max-lg:inline-flex max-lg:min-h-[44px] max-lg:items-center"
+                    >
+                      <bdi dir="ltr">{COMPANY_INFO.phone}</bdi>
+                    </a>
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-[#767E80]">
+                    {isRtl ? "الفاكس" : "Fax"}
+                  </dt>
+                  <dd>
+                    <bdi
+                      dir="ltr"
+                      className="font-mono-tech font-medium tabular-nums text-[#465466] [direction:ltr] [unicode-bidi:isolate]"
+                    >
+                      {COMPANY_INFO.fax}
+                    </bdi>
+                  </dd>
+                </div>
+              </dl>
             </div>
 
             <div className="bg-white p-7">
