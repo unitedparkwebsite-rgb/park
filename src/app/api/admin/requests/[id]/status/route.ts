@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/supabase/admin-auth";
 import { createAdminServiceClient } from "@/lib/supabase/server-ssr";
 import { UuidSchema } from "@/lib/validations/service-request";
+import { recordAdminAuditLog } from "@/lib/supabase/admin-phase-b";
 import { z } from "zod";
 
 const StatusUpdateSchema = z.object({
@@ -116,6 +117,20 @@ export async function PATCH(
     } catch (auditErr) {
       console.warn("[Audit Log Warning]:", auditErr);
     }
+
+    // Best-effort mirror to Phase B unified admin_audit_log (gracefully skipped pre-migration)
+    await recordAdminAuditLog(adminService, {
+      actorEmail: admin.email,
+      actorRole: admin.role,
+      action: "status_changed",
+      requestId: id,
+      requestRef: currentReq.request_number,
+      details: {
+        previous_status: previousStatus,
+        new_status: newStatus,
+        notes: notes || null,
+      },
+    });
 
     return NextResponse.json({
       success: true,

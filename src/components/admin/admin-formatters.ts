@@ -92,6 +92,32 @@ export function formatRequestsCountAr(count: number): string {
   return `${n} طلبًا`;
 }
 
+export function formatNotesCountAr(count: number): string {
+  const n = Math.max(0, Math.floor(count));
+  if (n === 0) return "لا توجد ملاحظات";
+  if (n === 1) return "ملاحظة واحدة";
+  if (n === 2) return "ملاحظتان";
+  if (n <= 10) return `${n} ملاحظات`;
+  return `${n} ملاحظة`;
+}
+
+export function formatAttachmentsCountAr(count: number): string {
+  const n = Math.max(0, Math.floor(count));
+  if (n === 0) return "لا توجد مرفقات";
+  if (n === 1) return "مرفق واحد";
+  if (n === 2) return "مرفقان";
+  if (n <= 10) return `${n} مرفقات`;
+  return `${n} مرفقًا`;
+}
+
+export const SECTOR_DESCRIPTIONS: Record<string, string> = {
+  "park-pumps": "حلول متكاملة لأنظمة الضخ، محطات الرفع، وشبكات المياه والري",
+  "park-contracting":
+    "تنفيذ مشاريع البنية التحتية، الأعمال الكهروميكانيكية، والمقاولات العامة",
+  "park-real-estate":
+    "التطوير والاستثمار العقاري، وإدارة الأصول والمشاريع التجارية والصناعية",
+};
+
 export function formatNewRequestsCountAr(count: number): string {
   const n = Math.max(0, Math.floor(count));
   if (n === 0) return "لا توجد طلبات معلّقة، كل شيء تحت السيطرة";

@@ -99,22 +99,24 @@ export function RequestStatusUpdater({ requestId, initialStatus, userRole }: Pro
   ];
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs">
-      <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+    <form
+      onSubmit={handleSubmit}
+      className="bg-white rounded-md border border-[#DCE1E8] p-5 shadow-xs space-y-4"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[#DCE1E8]/80">
         <div>
-          <h3 className="text-base font-semibold text-slate-900">تحديث حالة الطلب</h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            تغيير الحالة يوثّق تلقائيًا مع هوية المسؤول وتاريخ التعديل
+          <h3 className="text-sm font-bold text-[#0F2036]">تحديث حالة الطلب</h3>
+          <p className="text-xs text-slate-600 mt-0.5">
+            يوثّق التعديل تلقائيًا في سجل التدقيق
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {isViewer && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200">
-              مشاهدة فقط (Viewer)
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-[#DCE1E8]">
+              مشاهدة فقط
             </span>
           )}
-          <span className="text-xs text-slate-400">الحالة الحالية:</span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EEF3F8] text-[#244976] border border-[#DCE1E8]">
             {currentStatus === "new" && "جديد"}
             {currentStatus === "in_progress" && "قيد المعالجة"}
             {currentStatus === "completed" && "مكتمل"}
@@ -122,22 +124,22 @@ export function RequestStatusUpdater({ requestId, initialStatus, userRole }: Pro
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
+      <div className="space-y-2.5">
         {statusOptions.map((opt) => {
           const isSelected = selectedStatus === opt.value;
           return (
             <label
               key={opt.value}
-              className={`relative flex flex-col p-4 rounded-lg border-2 cursor-pointer transition-all duration-150 ${
+              className={`relative flex flex-col p-3.5 rounded-md border cursor-pointer transition-colors duration-150 motion-reduce:transition-none ${
                 isSelected
                   ? `${opt.activeBg} shadow-xs`
-                  : "border-slate-200 hover:border-slate-300 bg-white"
+                  : "border-[#DCE1E8] hover:border-[#244976]/40 bg-white"
               }`}
             >
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="flex items-center gap-2 text-sm font-bold">
-                  <span className={`h-2.5 w-2.5 rounded-full ${opt.dot}`} />
-                  {opt.label}
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="flex items-center gap-2 text-xs font-bold">
+                  <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${opt.dot}`} />
+                  <span>{opt.label}</span>
                 </span>
                 <input
                   type="radio"
@@ -149,15 +151,15 @@ export function RequestStatusUpdater({ requestId, initialStatus, userRole }: Pro
                 />
                 {isSelected && <CheckCircle2 className="h-4 w-4 shrink-0 text-current" />}
               </div>
-              <p className="text-xs text-slate-500 leading-relaxed">{opt.description}</p>
+              <p className="text-xs text-slate-600 leading-relaxed">{opt.description}</p>
             </label>
           );
         })}
       </div>
 
-      <div className="mb-5">
-        <label htmlFor="notes" className="block text-xs font-medium text-slate-700 mb-1.5">
-          ملاحظة التحديث (اختياري — تحفظ في سجل التدقيق الإداري)
+      <div>
+        <label htmlFor="notes" className="block text-xs font-semibold text-[#0F2036] mb-1.5">
+          ملاحظة التحديث (اختياري)
         </label>
         <textarea
           id="notes"
@@ -166,50 +168,48 @@ export function RequestStatusUpdater({ requestId, initialStatus, userRole }: Pro
           placeholder="مثال: تم إرسال المواصفات الفنية والتسعيرة عبر البريد الإلكتروني..."
           rows={2}
           maxLength={500}
-          className="w-full text-base md:text-sm rounded-lg border border-slate-300 px-3 py-2 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#244976]/30 focus:border-[#244976]"
+          className="w-full text-base md:text-xs rounded-md border border-[#DCE1E8] bg-white px-3 py-2.5 text-[#0F2036] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#244976]/25 focus:border-[#244976]"
         />
       </div>
 
       {successMsg && (
-        <div className="flex items-center gap-2 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs mb-4">
+        <div className="flex items-center gap-2 p-3 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
           <span>{successMsg}</span>
         </div>
       )}
 
       {errorMsg && (
-        <div className="flex items-center gap-2 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs mb-4">
+        <div className="flex items-center gap-2 p-3 rounded-md bg-rose-50 border border-rose-200 text-rose-900 text-xs">
           <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {isViewer && (
-        <div className="p-3 mb-4 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center gap-2">
+        <div className="p-3 rounded-md bg-[#F7F8FA] border border-[#DCE1E8] text-xs text-slate-600 flex items-center gap-2">
           <AlertCircle className="h-4 w-4 text-slate-400 shrink-0" />
           <span>حسابك بصلاحية مشاهد فقط (Viewer) ولا يملك إذن تعديل حالة الطلبات.</span>
         </div>
       )}
 
-      <div className="flex justify-end">
-        <button
-          type="submit"
-          disabled={isViewer || loading || (selectedStatus === currentStatus && !notes.trim())}
-          className="inline-flex min-h-[44px] items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-semibold bg-[#244976] text-white hover:bg-[#1B3556] active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-xs cursor-pointer"
-        >
-          {loading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>جاري الحفظ في قاعدة البيانات...</span>
-            </>
-          ) : (
-            <>
-              <RefreshCw className="h-3.5 w-3.5" />
-              <span>حفظ وتحديث الحالة</span>
-            </>
-          )}
-        </button>
-      </div>
+      <button
+        type="submit"
+        disabled={isViewer || loading || (selectedStatus === currentStatus && !notes.trim())}
+        className="w-full inline-flex min-h-[44px] items-center justify-center gap-2 px-5 py-2.5 rounded-md text-xs font-semibold bg-[#244976] text-white hover:bg-[#1B385C] transition-colors duration-150 motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed shadow-xs cursor-pointer"
+      >
+        {loading ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
+            <span>جاري الحفظ في قاعدة البيانات...</span>
+          </>
+        ) : (
+          <>
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>حفظ وتحديث الحالة</span>
+          </>
+        )}
+      </button>
     </form>
   );
 }

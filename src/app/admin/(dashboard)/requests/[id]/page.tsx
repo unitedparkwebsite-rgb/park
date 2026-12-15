@@ -1,4 +1,18 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import {
+  ArrowRight,
+  Building2,
+  FileCheck,
+  FileText,
+  History,
+  Mail,
+  MapPin,
+  Phone,
+  Shield,
+  User,
+} from "lucide-react";
 import { requireAdmin } from "@/lib/supabase/admin-auth";
 import { getRequestDetail } from "@/lib/supabase/admin-queries";
 import { UuidSchema } from "@/lib/validations/service-request";
@@ -6,46 +20,26 @@ import { AdminHeader } from "@/components/admin/AdminHeader";
 import { CopyButton } from "@/components/admin/CopyButton";
 import { AttachmentDownloadButton } from "@/components/admin/AttachmentDownloadButton";
 import { RequestStatusUpdater } from "@/components/admin/RequestStatusUpdater";
+import { RequestInternalNotesCard } from "@/components/admin/RequestInternalNotesCard";
 import {
-  ArrowRight,
-  User,
-  Building2,
-  Mail,
-  Phone,
-  MapPin,
-  Calendar,
-  Clock,
-  Shield,
-  FileCheck,
-  History,
-  AlertCircle,
-  FileText,
-} from "lucide-react";
-import type { Metadata } from "next";
+  RequestAdminActionsCard,
+  RequestArchivedBanner,
+} from "@/components/admin/RequestAdminActionsCard";
+import {
+  SECTOR_DESCRIPTIONS,
+  SECTOR_META,
+  STATUS_META,
+  formatAttachmentsCountAr,
+  formatGregorianDateAr,
+  formatRelativeTimeAr,
+  getCustomerInitial,
+} from "@/components/admin/admin-formatters";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "تفاصيل الطلب | إدارة بارك المتحدة",
   robots: { index: false, follow: false },
-};
-
-const SECTORS_DETAIL: Record<string, { ar: string; badge: string; desc: string }> = {
-  "park-pumps": {
-    ar: "بارك للمضخات (Park Pumps)",
-    badge: "bg-cyan-50 text-cyan-800 border-cyan-200",
-    desc: "حلول متكاملة لأنظمة الضخ، محطات الرفع، وشبكات المياه والري",
-  },
-  "park-contracting": {
-    ar: "بارك للمقاولات (Park Contracting)",
-    badge: "bg-amber-50 text-amber-800 border-amber-200",
-    desc: "تنفيذ مشاريع البنية التحتية، الأعمال الكهروميكانيكية، والمقاولات العامة",
-  },
-  "park-real-estate": {
-    ar: "بارك للعقار (Park Real Estate)",
-    badge: "bg-emerald-50 text-emerald-800 border-emerald-200",
-    desc: "التطوير والاستثمار العقاري، وإدارة الأصول والمشاريع التجارية والصناعية",
-  },
 };
 
 export default async function RequestDetailPage({
@@ -64,261 +58,254 @@ export default async function RequestDetailPage({
     notFound();
   }
 
-  const { request, attachments, auditLogs } = data;
-  const sector = SECTORS_DETAIL[request.service_category] || {
+  const {
+    request,
+    attachments,
+    auditLogs,
+    internalNotes,
+    notesSupported,
+    archiveSupported,
+  } = data;
+
+  const referenceNow = new Date().toISOString();
+  const referenceNowMs = new Date(referenceNow).getTime();
+
+  const sectorMeta = SECTOR_META[request.service_category] || {
     ar: request.service_category,
-    badge: "bg-slate-100 text-slate-800 border-slate-200",
-    desc: "",
+    dotClass: "bg-slate-400",
+    colorHex: "#94A3B8",
+  };
+  const sectorDesc = SECTOR_DESCRIPTIONS[request.service_category] || "";
+  const statusMeta = STATUS_META[request.status] || {
+    ar: request.status,
+    badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
+    dotClass: "bg-slate-500",
   };
 
-  const formattedDateTime = new Date(request.created_at).toLocaleDateString("ar-SA", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
+  const formattedDateTime = formatGregorianDateAr(request.created_at, {
+    includeTime: true,
   });
+  const relativeCreated = formatRelativeTimeAr(
+    request.created_at,
+    referenceNowMs
+  );
+  const customerInitial = getCustomerInitial(request.customer_name);
 
   return (
     <div>
       <AdminHeader
         title={`الطلب: ${request.request_number}`}
-        subtitle={`استلم في ${formattedDateTime}`}
+        subtitle={`استُلم ${relativeCreated} · ${formattedDateTime}`}
         admin={admin}
         actions={
-          <a
-            href="/admin/requests"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors shadow-xs"
+          <Link
+            href={
+              request.archived_at
+                ? "/admin/requests?archived=1"
+                : "/admin/requests"
+            }
+            className="inline-flex min-h-[44px] items-center gap-1.5 px-3.5 py-2 rounded-md border border-[#DCE1E8] bg-white hover:bg-[#F7F8FA] text-xs font-semibold text-[#0F2036] transition-colors shadow-xs"
           >
-            <ArrowRight className="h-3.5 w-3.5" />
-            <span>العودة لقائمة الطلبات</span>
-          </a>
+            <ArrowRight className="h-4 w-4 text-[#244976]" />
+            <span>
+              {request.archived_at
+                ? "العودة إلى المؤرشفة"
+                : "العودة لقائمة الطلبات"}
+            </span>
+          </Link>
         }
       />
 
-      <div className="p-6 max-w-7xl mx-auto space-y-6">
-        {/* Top Summary Banner */}
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-[#244976]/10 text-[#244976] flex items-center justify-center font-bold">
-              UP
+      <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+        {/* Visible Banner When Archived */}
+        {request.archived_at && (
+          <RequestArchivedBanner
+            requestId={request.id}
+            archivedAt={request.archived_at}
+            userRole={admin.role}
+          />
+        )}
+
+        {/* Top Summary Strip */}
+        <div className="bg-white rounded-md border border-[#DCE1E8] p-5 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="h-11 w-11 rounded-full bg-[#EEF3F8] border border-[#DCE1E8] text-[#244976] flex items-center justify-center font-bold text-sm shrink-0">
+              {customerInitial}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-base font-bold text-slate-900">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  dir="ltr"
+                  className="font-mono text-base font-bold text-[#0F2036]"
+                >
                   {request.request_number}
                 </span>
                 <CopyButton text={request.request_number} label="نسخ الرقم" />
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                تاريخ التسجيل: <span className="font-mono">{formattedDateTime}</span>
+              <p className="text-xs text-slate-600 mt-1" title={formattedDateTime}>
+                تاريخ التسجيل: {formattedDateTime} ({relativeCreated})
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500">حالة الطلب:</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#F7F8FA] border border-[#DCE1E8] text-[#0F2036]">
+              <span
+                aria-hidden="true"
+                className={`h-2 w-2 rounded-full shrink-0 ${sectorMeta.dotClass}`}
+              />
+              <span>{sectorMeta.ar}</span>
+            </span>
+
             <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
-                request.status === "new"
-                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                  : request.status === "in_progress"
-                  ? "bg-amber-50 text-amber-700 border border-amber-200"
-                  : "bg-blue-50 text-blue-700 border border-blue-200"
-              }`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${statusMeta.badgeClass}`}
             >
               <span
-                className={`h-2 w-2 rounded-full ${
-                  request.status === "new"
-                    ? "bg-emerald-500"
-                    : request.status === "in_progress"
-                    ? "bg-amber-500"
-                    : "bg-blue-600"
-                }`}
+                aria-hidden="true"
+                className={`h-2 w-2 rounded-full shrink-0 ${statusMeta.dotClass}`}
               />
-              {request.status === "new" && "جديد (New)"}
-              {request.status === "in_progress" && "قيد المعالجة (In Progress)"}
-              {request.status === "completed" && "مكتمل (Completed)"}
+              <span>{statusMeta.ar}</span>
             </span>
           </div>
         </div>
 
-        {/* Two-Column Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Main Info (2 Columns) */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Customer Details */}
-            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs">
-              <h3 className="text-sm font-bold text-slate-900 pb-3 border-b border-slate-100 mb-4 flex items-center gap-2">
+        {/* Two-Column Layout on Desktop, Single Column on Mobile */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Primary Column: Customer Info, Details, Attachments */}
+          <div className="lg:col-span-7 xl:col-span-8 space-y-6">
+            {/* Customer Details & Contact */}
+            <section className="bg-white rounded-md border border-[#DCE1E8] p-5 sm:p-6 shadow-xs">
+              <h2 className="text-sm font-bold text-[#0F2036] pb-3 border-b border-[#DCE1E8]/80 mb-5 flex items-center gap-2">
                 <User className="h-4 w-4 text-[#244976]" />
-                <span>بيانات العميل والاتصال</span>
-              </h3>
+                <span>بيانات العميل والتواصل</span>
+              </h2>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                  <p className="text-xs font-semibold text-slate-500 mb-1">
                     اسم العميل
-                  </label>
-                  <p className="text-sm font-bold text-slate-900">{request.customer_name}</p>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-                    الشركة أو المؤسسة
-                  </label>
-                  <p className="text-sm font-semibold text-slate-800">
-                    {request.company_name || "— (فردي / غير محدد)"}
+                  </p>
+                  <p className="text-sm font-bold text-[#0F2036]">
+                    {request.customer_name}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                  <p className="text-xs font-semibold text-slate-500 mb-1">
+                    الشركة أو المؤسسة
+                  </p>
+                  <p className="text-sm font-semibold text-[#0F2036] flex items-center gap-1.5">
+                    {request.company_name ? (
+                      <>
+                        <Building2 className="h-4 w-4 text-slate-400 shrink-0" />
+                        <span>{request.company_name}</span>
+                      </>
+                    ) : (
+                      <span className="text-slate-500">— (فردي / غير محدد)</span>
+                    )}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-xs font-semibold text-slate-500 mb-1.5">
                     البريد الإلكتروني
-                  </label>
-                  <div className="flex items-center gap-2">
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
                     <a
                       href={`mailto:${request.email}`}
-                      className="text-xs font-mono font-medium text-[#244976] hover:underline"
+                      dir="ltr"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-mono font-semibold text-[#244976] hover:underline break-all"
                     >
-                      {request.email}
+                      <Mail className="h-3.5 w-3.5 shrink-0" />
+                      <span>{request.email}</span>
                     </a>
                     <CopyButton text={request.email} />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                  <p className="text-xs font-semibold text-slate-500 mb-1.5">
                     رقم الجوال
-                  </label>
-                  <div className="flex items-center gap-2">
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
                     <a
                       href={`tel:${request.phone}`}
                       dir="ltr"
-                      className="text-xs font-mono font-semibold text-slate-900 hover:text-[#244976]"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-mono font-semibold text-[#0F2036] hover:text-[#244976]"
                     >
-                      {request.phone}
+                      <Phone className="h-3.5 w-3.5 text-[#244976] shrink-0" />
+                      <span>{request.phone}</span>
                     </a>
                     <CopyButton text={request.phone} />
                   </div>
                 </div>
 
                 {request.city && (
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-                      المدينة / المنطقة
-                    </label>
-                    <p className="text-xs font-medium text-slate-700 flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                  <div className="sm:col-span-2">
+                    <p className="text-xs font-semibold text-slate-500 mb-1">
+                      المدينة / موقع المشروع
+                    </p>
+                    <p className="text-xs font-semibold text-[#0F2036] flex items-center gap-1.5">
+                      <MapPin className="h-4 w-4 text-[#244976] shrink-0" />
                       <span>{request.city}</span>
                     </p>
                   </div>
                 )}
               </div>
-            </div>
+            </section>
 
-            {/* Request Message */}
-            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+            {/* Request Details & Message */}
+            <section className="bg-white rounded-md border border-[#DCE1E8] p-5 sm:p-6 shadow-xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#DCE1E8]/80">
+                <h2 className="text-sm font-bold text-[#0F2036] flex items-center gap-2">
                   <FileText className="h-4 w-4 text-[#244976]" />
                   <span>تفاصيل وموضوع الطلب</span>
-                </h3>
-                <span
-                  className={`inline-block px-2.5 py-0.5 rounded text-xs font-semibold border ${sector.badge}`}
-                >
-                  {sector.ar}
+                </h2>
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#F7F8FA] border border-[#DCE1E8] text-[#0F2036]">
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 rounded-full shrink-0 ${sectorMeta.dotClass}`}
+                  />
+                  <span>{sectorMeta.ar}</span>
                 </span>
               </div>
 
-              <div className="mb-4">
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-                  القطاع المستهدف
-                </label>
-                <p className="text-xs text-slate-600">{sector.desc}</p>
-              </div>
+              {sectorDesc && (
+                <div>
+                  <p className="text-xs font-semibold text-slate-500 mb-1">
+                    نطاق القطاع
+                  </p>
+                  <p className="text-xs text-slate-700 leading-relaxed">
+                    {sectorDesc}
+                  </p>
+                </div>
+              )}
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                <p className="text-xs font-semibold text-slate-500 mb-1.5">
                   نص الرسالة والمواصفات المطلوبة
-                </label>
-                <div className="p-4 rounded-lg bg-slate-50 border border-slate-200/80 text-xs text-slate-800 leading-relaxed whitespace-pre-wrap font-sans">
+                </p>
+                <div className="p-4 rounded-md bg-[#F7F8FA] border border-[#DCE1E8] text-xs sm:text-sm text-[#0F2036] leading-relaxed whitespace-pre-wrap">
                   {request.message}
                 </div>
               </div>
-            </div>
+            </section>
 
-            {/* Status Updater */}
-            <RequestStatusUpdater
-              requestId={request.id}
-              initialStatus={request.status}
-              userRole={admin.role}
-            />
-
-            {/* Audit Trail History */}
-            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs">
-              <h3 className="text-sm font-bold text-slate-900 pb-3 border-b border-slate-100 mb-4 flex items-center gap-2">
-                <History className="h-4 w-4 text-slate-500" />
-                <span>سجل التدقيق وتاريخ التعديلات الإدارية</span>
-              </h3>
-
-              {auditLogs.length === 0 ? (
-                <p className="text-xs text-slate-400 py-3 text-center">
-                  لم يتم إجراء أي تعديل على حالة هذا الطلب منذ تسجيله.
-                </p>
-              ) : (
-                <div className="space-y-3">
-                  {auditLogs.map((log) => {
-                    const logDate = new Date(log.created_at).toLocaleDateString("ar-SA", {
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    });
-
-                    return (
-                      <div
-                        key={log.id}
-                        className="p-3 rounded-lg bg-slate-50 border border-slate-200/60 text-xs space-y-1"
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold text-slate-800">
-                            تغيير الحالة: {log.previous_status} ➔ {log.new_status}
-                          </span>
-                          <span className="text-[11px] font-mono text-slate-400">{logDate}</span>
-                        </div>
-                        <p className="text-[11px] text-slate-500">
-                          بواسطة: <span className="font-mono">{log.changed_by_email || "مسؤول النظام"}</span>
-                        </p>
-                        {log.notes && (
-                          <p className="text-xs text-slate-700 bg-white p-2 rounded border border-slate-100 mt-1.5">
-                            {log.notes}
-                          </p>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Right Column: Attachments */}
-          <div className="space-y-6">
-            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+            {/* Attachments (Preserves Signed URL Download Flow) */}
+            <section className="bg-white rounded-md border border-[#DCE1E8] p-5 sm:p-6 shadow-xs">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#DCE1E8]/80 mb-4">
+                <h2 className="text-sm font-bold text-[#0F2036] flex items-center gap-2">
                   <FileCheck className="h-4 w-4 text-[#244976]" />
                   <span>المرفقات الهندسية</span>
-                </h3>
-                <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 font-mono">
-                  {attachments.length}
+                </h2>
+                <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EEF3F8] text-[#244976] border border-[#DCE1E8]">
+                  {formatAttachmentsCountAr(attachments.length)}
                 </span>
               </div>
 
               {attachments.length === 0 ? (
-                <div className="py-8 text-center text-slate-400 text-xs">
-                  لا توجد ملفات مرفقة مع هذا الطلب
+                <div className="py-8 text-center text-slate-500 text-xs">
+                  لا توجد ملفات مرفقة مع هذا الطلب.
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -334,15 +321,112 @@ export default async function RequestDetailPage({
                 </div>
               )}
 
-              <div className="mt-5 pt-4 border-t border-slate-100 flex items-start gap-2 text-[11px] text-slate-400 leading-relaxed">
+              <div className="mt-5 pt-4 border-t border-[#DCE1E8]/80 flex items-start gap-2.5 text-xs text-slate-600 leading-relaxed">
                 <Shield className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                 <span>
-                  جميع المرفقات مخزنة في حاوية خاصة (Private Storage) ولا يمكن فتحها إلا بروابط
-                  مشفرة صالحة لمدة 5 دقائق فقط.
+                  جميع المرفقات مخزنة في حاوية خاصة (Private Storage) ولا يمكن
+                  فتحها إلا بروابط موقّعة مؤقتة صالحة لمدة 5 دقائق فقط.
                 </span>
               </div>
-            </div>
+            </section>
           </div>
+
+          {/* Sidebar Column: Status Updater, Status Timeline, Internal Notes, Admin Actions */}
+          <aside className="lg:col-span-5 xl:col-span-4 space-y-6">
+            <RequestStatusUpdater
+              requestId={request.id}
+              initialStatus={request.status}
+              userRole={admin.role}
+            />
+
+            {/* Status Change Timeline */}
+            <section
+              aria-label="سجل تغييرات الحالة"
+              className="bg-white rounded-md border border-[#DCE1E8] p-5 shadow-xs"
+            >
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#DCE1E8]/80 mb-4">
+                <h3 className="text-sm font-bold text-[#0F2036] flex items-center gap-2">
+                  <History className="h-4 w-4 text-[#244976]" />
+                  <span>الخط الزمني للحالة</span>
+                </h3>
+                <span className="text-xs font-mono font-bold text-[#244976] tabular-nums">
+                  {auditLogs.length}
+                </span>
+              </div>
+
+              {auditLogs.length === 0 ? (
+                <p className="text-xs text-slate-500 py-4 text-center">
+                  لم يتم إجراء أي تغيير على حالة هذا الطلب منذ استلامه.
+                </p>
+              ) : (
+                <ol className="relative space-y-4 border-s-2 border-[#DCE1E8] ms-2 ps-4">
+                  {auditLogs.map((log) => {
+                    const prev = STATUS_META[log.previous_status] || {
+                      ar: log.previous_status,
+                      dotClass: "bg-slate-400",
+                    };
+                    const next = STATUS_META[log.new_status] || {
+                      ar: log.new_status,
+                      dotClass: "bg-[#244976]",
+                    };
+                    const rel = formatRelativeTimeAr(
+                      log.created_at,
+                      referenceNowMs
+                    );
+                    const full = formatGregorianDateAr(log.created_at, {
+                      includeTime: true,
+                    });
+
+                    return (
+                      <li key={log.id} className="relative">
+                        <span
+                          aria-hidden="true"
+                          className={`absolute -start-[23px] top-1.5 h-3 w-3 rounded-full ring-4 ring-white ${next.dotClass}`}
+                        />
+                        <div className="rounded-md border border-[#DCE1E8] bg-[#F7F8FA]/80 p-3 space-y-1.5 text-xs">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-bold text-[#0F2036]">
+                              {prev.ar} ← {next.ar}
+                            </span>
+                            <span className="text-xs text-slate-500" title={full}>
+                              {rel}
+                            </span>
+                          </div>
+                          <p
+                            className="text-xs font-mono text-slate-600 truncate"
+                            dir="ltr"
+                          >
+                            {log.changed_by_email || "مسؤول النظام"}
+                          </p>
+                          {log.notes && (
+                            <p className="text-xs text-[#0F2036] bg-white p-2.5 rounded border border-[#DCE1E8] leading-relaxed">
+                              {log.notes}
+                            </p>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </section>
+
+            <RequestInternalNotesCard
+              requestId={request.id}
+              initialNotes={internalNotes}
+              notesSupported={notesSupported}
+              userRole={admin.role}
+              referenceNow={referenceNow}
+            />
+
+            <RequestAdminActionsCard
+              requestId={request.id}
+              requestNumber={request.request_number}
+              archivedAt={request.archived_at ?? null}
+              archiveSupported={archiveSupported}
+              userRole={admin.role}
+            />
+          </aside>
         </div>
       </div>
     </div>

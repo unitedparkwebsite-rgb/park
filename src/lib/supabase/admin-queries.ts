@@ -1,5 +1,10 @@
 import { createAdminServiceClient } from "@/lib/supabase/server-ssr";
 import { UuidSchema } from "@/lib/validations/service-request";
+import {
+  getRequestInternalNotes,
+  isSchemaMissingError,
+  type RequestInternalNoteRecord,
+} from "@/lib/supabase/admin-phase-b";
 
 export interface DashboardStats {
   total: number;
@@ -26,6 +31,7 @@ export interface ServiceRequestRecord {
   message: string;
   status: "new" | "in_progress" | "completed";
   priority: "low" | "normal" | "high" | "urgent";
+  archived_at?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -57,10 +63,20 @@ export interface StatusLogRecord {
 export async function getDashboardStats(): Promise<DashboardStats> {
   const adminService = createAdminServiceClient();
 
-  const { data: allRequests, error } = await adminService
+  let { data: allRequests, error } = await adminService
     .from("service_requests")
     .select("id, request_number, customer_name, company_name, service_category, status, created_at")
+    .is("archived_at", null)
     .order("created_at", { ascending: false });
+
+  if (error && isSchemaMissingError(error)) {
+    const fallback = await adminService
+      .from("service_requests")
+      .select("id, request_number, customer_name, company_name, service_category, status, created_at")
+      .order("created_at", { ascending: false });
+    allRequests = fallback.data;
+    error = fallback.error;
+  }
 
   if (error || !allRequests) {
     console.error("[DashboardStats Error]:", error);
@@ -111,41 +127,74 @@ export async function getRequestsList(params: {
   status?: string;
   category?: string;
   sort?: "newest" | "oldest";
+  archived?: boolean;
 }) {
   const adminService = createAdminServiceClient();
   const page = Math.max(1, params.page || 1);
   const limit = Math.max(1, Math.min(50, params.limit || 10));
   const from = (page - 1) * limit;
   const to = from + limit - 1;
-
-  let query = adminService
-    .from("service_requests")
-    .select("id, request_number, customer_name, company_name, email, phone, service_category, city, status, priority, created_at, updated_at", {
-      count: "exact",
-    });
-
-  if (params.status && params.status !== "all") {
-    query = query.eq("status", params.status);
-  }
-
-  if (params.category && params.category !== "all") {
-    query = query.eq("service_category", params.category);
-  }
-
-  if (params.search && params.search.trim()) {
-    const term = params.search.trim().replace(/[(),%\\]/g, "");
-    if (term) {
-      query = query.or(
-        `request_number.ilike.%${term}%,customer_name.ilike.%${term}%,company_name.ilike.%${term}%,email.ilike.%${term}%`
-      );
-    }
-  }
-
   const ascending = params.sort === "oldest";
-  query = query.order("created_at", { ascending });
-  query = query.range(from, to);
+  const wantArchived = params.archived === true;
 
-  const { data, count, error } = await query;
+  const runListQuery = async (includeArchiveSupport: boolean) => {
+    const selectCols = includeArchiveSupport
+      ? "id, request_number, customer_name, company_name, email, phone, service_category, city, message, status, priority, archived_at, created_at, updated_at"
+      : "id, request_number, customer_name, company_name, email, phone, service_category, city, message, status, priority, created_at, updated_at";
+
+    let query = adminService
+      .from("service_requests")
+      .select(selectCols, {
+        count: "exact",
+      });
+
+    if (includeArchiveSupport) {
+      query = wantArchived
+        ? query.not("archived_at", "is", null)
+        : query.is("archived_at", null);
+    }
+
+    if (!wantArchived && params.status && params.status !== "all") {
+      query = query.eq("status", params.status);
+    }
+
+    if (params.category && params.category !== "all") {
+      query = query.eq("service_category", params.category);
+    }
+
+    if (params.search && params.search.trim()) {
+      const term = params.search.trim().replace(/[(),%\\]/g, "");
+      if (term) {
+        query = query.or(
+          `request_number.ilike.%${term}%,customer_name.ilike.%${term}%,company_name.ilike.%${term}%,email.ilike.%${term}%`
+        );
+      }
+    }
+
+    query = query.order("created_at", { ascending });
+    query = query.range(from, to);
+    return query;
+  };
+
+  let archiveMigrationRequired = false;
+  let { data, count, error } = await runListQuery(true);
+
+  if (error && isSchemaMissingError(error)) {
+    archiveMigrationRequired = true;
+    if (wantArchived) {
+      return {
+        requests: [] as ServiceRequestRecord[],
+        totalCount: 0,
+        totalPages: 1,
+        currentPage: page,
+        archiveMigrationRequired: true,
+      };
+    }
+    const fallback = await runListQuery(false);
+    data = fallback.data;
+    count = fallback.count;
+    error = fallback.error;
+  }
 
   if (error) {
     console.error("[getRequestsList Error]:", error);
@@ -154,6 +203,7 @@ export async function getRequestsList(params: {
       totalCount: 0,
       totalPages: 1,
       currentPage: page,
+      archiveMigrationRequired,
     };
   }
 
@@ -161,15 +211,16 @@ export async function getRequestsList(params: {
   const totalPages = Math.ceil(totalCount / limit) || 1;
 
   return {
-    requests: (data || []) as ServiceRequestRecord[],
+    requests: ((data || []) as unknown) as ServiceRequestRecord[],
     totalCount,
     totalPages,
     currentPage: page,
+    archiveMigrationRequired,
   };
 }
 
 /**
- * Fetch a single request with its attachments and audit trail.
+ * Fetch a single request with its attachments, status audit trail, and internal notes.
  */
 export async function getRequestDetail(id: string) {
   if (!UuidSchema.safeParse(id).success) {
@@ -177,7 +228,7 @@ export async function getRequestDetail(id: string) {
   }
   const adminService = createAdminServiceClient();
 
-  const [reqRes, attRes, logRes] = await Promise.all([
+  const [reqRes, attRes, logRes, notesRes] = await Promise.all([
     adminService.from("service_requests").select("*").eq("id", id).maybeSingle(),
     adminService
       .from("request_attachments")
@@ -189,15 +240,31 @@ export async function getRequestDetail(id: string) {
       .select("*")
       .eq("request_id", id)
       .order("created_at", { ascending: false }),
+    getRequestInternalNotes(id),
   ]);
 
   if (reqRes.error || !reqRes.data) {
     return null;
   }
 
+  const rawRequest = reqRes.data as Record<string, unknown>;
+  const archiveSupported = Object.prototype.hasOwnProperty.call(
+    rawRequest,
+    "archived_at"
+  );
+  const request: ServiceRequestRecord = {
+    ...(reqRes.data as ServiceRequestRecord),
+    archived_at: archiveSupported
+      ? ((rawRequest.archived_at as string | null | undefined) ?? null)
+      : null,
+  };
+
   return {
-    request: reqRes.data as ServiceRequestRecord,
+    request,
     attachments: (attRes.data || []) as RequestAttachmentRecord[],
     auditLogs: (logRes.data || []) as StatusLogRecord[],
+    internalNotes: notesRes.notes as RequestInternalNoteRecord[],
+    notesSupported: notesRes.notesSupported,
+    archiveSupported,
   };
 }
