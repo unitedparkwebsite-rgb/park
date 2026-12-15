@@ -50,7 +50,7 @@ export default async function RequestServicePage({
           </div>
           <aside className="space-y-6 lg:col-span-4">
             <div className="border border-[#DCE1E8] bg-white p-6">
-              <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#244976]">
+              <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#244976]">
                 {isRtl ? "القنوات المباشرة" : "DIRECT CHANNELS"}
               </p>
               <dl className="mt-4 space-y-4 text-sm">

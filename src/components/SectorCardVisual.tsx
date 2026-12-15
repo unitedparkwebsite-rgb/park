@@ -170,7 +170,7 @@ export function SectorCardVisual({
       <div className="absolute inset-0 bg-gradient-to-t from-[#0F2036]/80 via-transparent to-transparent pointer-events-none" />
 
       {/* 4. Cinematic Indicator Badge */}
-      <div className="absolute top-3 end-3 flex items-center gap-1.5 border border-white/20 bg-[#0F2036]/75 px-2 py-0.5 text-[10px] font-mono-tech text-white/90 backdrop-blur-xs transition-opacity duration-200">
+      <div className="absolute top-3 end-3 flex items-center gap-1.5 border border-white/20 bg-[#0F2036]/75 px-2 py-0.5 text-[12px] sm:text-[10px] font-mono-tech text-white/90 backdrop-blur-xs transition-opacity duration-200">
         {isPlaying ? (
           <>
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping" />
@@ -186,7 +186,7 @@ export function SectorCardVisual({
 
       {/* 5. Mobile & Bottom Label */}
       <div className="absolute bottom-0 start-0 end-0 p-4">
-        <span className="font-mono-tech text-[11px] font-semibold tracking-widest text-white/90">
+        <span className="font-mono-tech text-[12px] sm:text-[11px] font-semibold tracking-widest text-white/90">
           {code} · {name}
         </span>
       </div>

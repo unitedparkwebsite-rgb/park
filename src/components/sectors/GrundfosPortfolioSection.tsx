@@ -48,7 +48,7 @@ function GrundfosFamilyCard({
             sizes="(max-width: 640px) 92vw, (max-width: 1024px) 44vw, 390px"
             className="max-h-44 h-auto w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
           />
-          <span className="absolute end-2.5 top-2.5 border border-[#DCE1E8] bg-white/95 px-2.5 py-0.5 font-mono-tech text-[11px] font-bold text-[#0F2036]">
+          <span className="absolute end-2.5 top-2.5 border border-[#DCE1E8] bg-white/95 px-2.5 py-0.5 font-mono-tech text-[12px] sm:text-[11px] font-bold text-[#0F2036]">
             {active.code}
           </span>
         </div>
@@ -65,7 +65,7 @@ function GrundfosFamilyCard({
               return (
                 <span
                   key={m.id}
-                  className="inline-flex min-h-[30px] items-center border border-[#0F2036]/20 bg-[#EEF3F8] px-2.5 py-1 font-mono-tech text-[11px] font-bold text-[#0F2036]"
+                  className="inline-flex min-h-[30px] items-center border border-[#0F2036]/20 bg-[#EEF3F8] px-2.5 py-1 font-mono-tech text-[12px] sm:text-[11px] font-bold text-[#0F2036]"
                 >
                   {m.code}
                 </span>
@@ -78,7 +78,7 @@ function GrundfosFamilyCard({
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setSelectedIdx(idx)}
-                className={`inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border px-2.5 py-1 font-mono-tech text-[11px] font-bold transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244976] lg:min-h-[32px] lg:min-w-0 ${
+                className={`inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border px-2.5 py-1 font-mono-tech text-[12px] sm:text-[11px] font-bold transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244976] lg:min-h-[32px] lg:min-w-0 ${
                   isSelected
                     ? "border-[#0F2036] bg-[#0F2036] text-white"
                     : "border-[#DCE1E8] bg-[#F4F7FA] text-[#244976] hover:border-[#244976]/50 hover:bg-[#E7EEF6]"
@@ -91,7 +91,7 @@ function GrundfosFamilyCard({
         </div>
 
         {/* Verified Model Title & Series Classification */}
-        <p className="text-[11px] font-semibold text-[#244976]">
+        <p className="text-[12px] sm:text-[11px] font-semibold text-[#244976]">
           {isRtl ? active.typeAr : active.typeEn}
         </p>
         <h4 className="mt-1 text-base font-bold leading-snug text-[#0F2036] transition-colors group-hover:text-[#244976]">
@@ -158,7 +158,7 @@ function GrundfosFamilyCard({
                 </ul>
               </div>
 
-              <p className="border-t border-[#DCE1E8] pt-1.5 text-[11px] text-[#5C6773]">
+              <p className="border-t border-[#DCE1E8] pt-1.5 text-[12px] sm:text-[11px] text-[#5C6773]">
                 {isRtl ? "المرجع: " : "Source: "}
                 {isRtl ? active.profileSourceAr : active.profileSourceEn}
               </p>
@@ -170,7 +170,7 @@ function GrundfosFamilyCard({
       <div className="mt-5 border-t border-[#DCE1E8]/80 pt-3">
         <Link
           href={`/${locale}/request-service?sector=park-pumps`}
-          className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] font-bold text-[#244976] transition-colors hover:text-[#0F2036] max-lg:min-h-[44px]"
+          className="inline-flex items-center gap-1.5 font-mono-tech text-[12px] sm:text-[11px] font-bold text-[#244976] transition-colors hover:text-[#0F2036] max-lg:min-h-[44px]"
         >
           <span>
             {isRtl ? "طلب مواصفات فنية أو فحص" : "Request Technical Specs"}
@@ -196,7 +196,7 @@ export function GrundfosPortfolioSection({
             <h3 className="text-2xl font-bold text-[#0F2036] sm:text-3xl">
               Grundfos
             </h3>
-            <span className="border border-[#244976]/30 bg-white px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold text-[#244976]">
+            <span className="border border-[#244976]/30 bg-white px-2.5 py-0.5 font-mono-tech text-[12px] sm:text-[10px] font-semibold text-[#244976]">
               PRIMARY SUPPLY LINE
             </span>
           </div>

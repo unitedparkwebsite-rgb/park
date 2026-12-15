@@ -85,18 +85,18 @@ export function ContractingQualitySafety({ locale }: QualitySafetyProps) {
             />
 
             {/* Corner Precision Crosshairs */}
-            <div aria-hidden="true" className="pointer-events-none absolute top-2 start-2 font-mono-tech text-[10px] text-[#38BDF8]/40">+</div>
-            <div aria-hidden="true" className="pointer-events-none absolute top-2 end-2 font-mono-tech text-[10px] text-[#38BDF8]/40">+</div>
-            <div aria-hidden="true" className="pointer-events-none absolute bottom-2 start-2 font-mono-tech text-[10px] text-[#38BDF8]/40">+</div>
-            <div aria-hidden="true" className="pointer-events-none absolute bottom-2 end-2 font-mono-tech text-[10px] text-[#38BDF8]/40">+</div>
+            <div aria-hidden="true" className="pointer-events-none absolute top-2 start-2 font-mono-tech text-[12px] sm:text-[10px] text-[#38BDF8]/40">+</div>
+            <div aria-hidden="true" className="pointer-events-none absolute top-2 end-2 font-mono-tech text-[12px] sm:text-[10px] text-[#38BDF8]/40">+</div>
+            <div aria-hidden="true" className="pointer-events-none absolute bottom-2 start-2 font-mono-tech text-[12px] sm:text-[10px] text-[#38BDF8]/40">+</div>
+            <div aria-hidden="true" className="pointer-events-none absolute bottom-2 end-2 font-mono-tech text-[12px] sm:text-[10px] text-[#38BDF8]/40">+</div>
 
             {/* Header Telemetry */}
             <div className="relative border-b border-white/10 pb-5">
               <div className="flex items-center justify-between">
-                <span className="font-mono-tech text-[10px] uppercase tracking-widest text-[#38BDF8]">
+                <span className="font-mono-tech text-[12px] sm:text-[10px] uppercase tracking-widest text-[#38BDF8]">
                   {isRtl ? "منهجية الفحص وضبط الجودة" : "QA/QC VERIFICATION MATRIX"}
                 </span>
-                <span className="border border-[#38BDF8]/40 bg-[#0284C7]/20 px-2 py-0.5 font-mono-tech text-[10px] font-semibold text-[#38BDF8]">
+                <span className="border border-[#38BDF8]/40 bg-[#0284C7]/20 px-2 py-0.5 font-mono-tech text-[12px] sm:text-[10px] font-semibold text-[#38BDF8]">
                   PARK PROTOCOL
                 </span>
               </div>
@@ -109,7 +109,7 @@ export function ContractingQualitySafety({ locale }: QualitySafetyProps) {
             <div className="relative my-6 space-y-4">
               <div className="border-s-2 border-[#38BDF8] bg-white/5 p-3.5 backdrop-blur-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono-tech text-[11px] font-bold text-[#38BDF8]">
+                  <span className="font-mono-tech text-[12px] sm:text-[11px] font-bold text-[#38BDF8]">
                     {isRtl ? "بوابة 01 · اعتماد التوريدات" : "GATE 01 · MATERIAL SUBMITTALS"}
                   </span>
                   <FileCheck className="h-4 w-4 text-[#38BDF8]" />
@@ -123,7 +123,7 @@ export function ContractingQualitySafety({ locale }: QualitySafetyProps) {
 
               <div className="border-s-2 border-amber-400 bg-white/5 p-3.5 backdrop-blur-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono-tech text-[11px] font-bold text-amber-400">
+                  <span className="font-mono-tech text-[12px] sm:text-[11px] font-bold text-amber-400">
                     {isRtl ? "بوابة 02 · السلامة والمطابقة" : "GATE 02 · SITE SAFETY & ALIGNMENT"}
                   </span>
                   <HardHat className="h-4 w-4 text-amber-400" />
@@ -137,7 +137,7 @@ export function ContractingQualitySafety({ locale }: QualitySafetyProps) {
 
               <div className="border-s-2 border-emerald-400 bg-white/5 p-3.5 backdrop-blur-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono-tech text-[11px] font-bold text-emerald-400">
+                  <span className="font-mono-tech text-[12px] sm:text-[11px] font-bold text-emerald-400">
                     {isRtl ? "بوابة 03 · الفحص والتشغيل" : "GATE 03 · TESTING & COMMISSIONING"}
                   </span>
                   <ClipboardCheck className="h-4 w-4 text-emerald-400" />
@@ -152,7 +152,7 @@ export function ContractingQualitySafety({ locale }: QualitySafetyProps) {
 
             {/* Bottom Status & Disclaimer */}
             <div className="relative border-t border-white/10 pt-4">
-              <p className="font-mono-tech text-[11px] text-[#94A3B8]">
+              <p className="font-mono-tech text-[12px] sm:text-[11px] text-[#94A3B8]">
                 {isRtl
                   ? "* إجراءات الجودة والسلامة تخضع للمطابقة مع متطلبات كل مشروع وباعتماد استشاري العميل."
                   : "* Field QA/QC protocols subject to project-specific consultant requirements."}
@@ -176,7 +176,7 @@ export function ContractingQualitySafety({ locale }: QualitySafetyProps) {
                           {isRtl ? pillar.titleAr : pillar.titleEn}
                         </h3>
                       </div>
-                      <span className="shrink-0 border border-[#244976]/20 bg-[#F7F8FA] px-2 py-0.5 font-mono-tech text-[10px] font-semibold text-[#244976]">
+                      <span className="shrink-0 border border-[#244976]/20 bg-[#F7F8FA] px-2 py-0.5 font-mono-tech text-[12px] sm:text-[10px] font-semibold text-[#244976]">
                         {isRtl ? pillar.specAr : pillar.specEn}
                       </span>
                     </div>

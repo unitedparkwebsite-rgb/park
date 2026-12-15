@@ -72,7 +72,7 @@ export function RealEstateArchitecturalHero({ locale, title, description }: Real
       {/* 3. ARCHITECTURAL TOP STATUS BAR */}
       <div className="w-full border-b border-white/12 bg-[#0D1826]/40 backdrop-blur-xs">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-6 py-3.5 text-xs text-[#CBD5E1] lg:px-10">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 font-mono-tech text-[11px]">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 font-mono-tech text-[12px] sm:text-[11px]">
             <Link href={`/${locale}`} className="inline-flex min-h-[44px] items-center -my-2 hover:text-white transition-colors lg:my-0 lg:min-h-0">
               {isRtl ? "الرئيسية" : "Home"}
             </Link>
@@ -84,7 +84,7 @@ export function RealEstateArchitecturalHero({ locale, title, description }: Real
             <span className="text-[#38BDF8] font-medium">{isRtl ? "التطوير العقاري" : "Real Estate"}</span>
           </nav>
 
-          <div className="flex items-center gap-4 font-mono-tech text-[11px]">
+          <div className="flex items-center gap-4 font-mono-tech text-[12px] sm:text-[11px]">
             <span className="hidden sm:inline-flex items-center gap-1.5 text-white/90">
               <Sparkles className="h-3.5 w-3.5 text-sky-400" />
               <span>{isRtl ? "متوافق مع مستهدفات رؤية 2030" : "ALIGNED WITH SAUDI VISION 2030"}</span>
@@ -161,7 +161,7 @@ export function RealEstateArchitecturalHero({ locale, title, description }: Real
       {/* 5. SERENE ARCHITECTURAL BOTTOM STRIP */}
       <div className="w-full border-t border-white/12 bg-[#09121E]/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1360px] flex-col justify-between gap-3 px-6 py-3.5 text-xs text-[#94A3B8] sm:flex-row sm:items-center lg:px-10">
-          <div className="flex items-center gap-2 font-mono-tech text-[11px]">
+          <div className="flex items-center gap-2 font-mono-tech text-[12px] sm:text-[11px]">
             <Compass className="h-3.5 w-3.5 text-sky-400" />
             <span>
               {isRtl
@@ -172,7 +172,7 @@ export function RealEstateArchitecturalHero({ locale, title, description }: Real
 
           <a
             href="#sector-details"
-            className="group inline-flex items-center gap-1.5 font-mono-tech text-[11px] text-sky-300 hover:text-white transition-colors max-lg:min-h-[44px]"
+            className="group inline-flex items-center gap-1.5 font-mono-tech text-[12px] sm:text-[11px] text-sky-300 hover:text-white transition-colors max-lg:min-h-[44px]"
           >
             <span>{isRtl ? "الاستراتيجية ومحفظة المشاريع" : "Strategy & Projects"}</span>
             <ArrowDown className="h-3.5 w-3.5 transition-transform group-hover:translate-y-0.5" />

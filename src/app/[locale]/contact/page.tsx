@@ -51,7 +51,7 @@ export default async function ContactPage({
           <div className="grid grid-cols-1 gap-px border border-[#DCE1E8] bg-[#DCE1E8] md:grid-cols-2 lg:grid-cols-4">
             <div className="bg-white p-7">
               <MapPin className="h-5 w-5 text-[#244976]" />
-              <p className="mt-4 font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+              <p className="mt-4 font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                 {isRtl ? "المقر الرئيسي — جدة" : "HEADQUARTERS — JEDDAH"}
               </p>
               <p className="mt-2 text-sm font-medium leading-relaxed text-[#0F2036]">
@@ -61,7 +61,7 @@ export default async function ContactPage({
 
             <div className="bg-white p-7">
               <MapPin className="h-5 w-5 text-[#244976]" />
-              <p className="mt-4 font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+              <p className="mt-4 font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                 {isRtl ? "فرع الرياض" : "RIYADH BRANCH"}
               </p>
               <p className="mt-2 text-sm font-medium leading-relaxed text-[#0F2036]">
@@ -74,7 +74,7 @@ export default async function ContactPage({
 
             <div className="bg-white p-7">
               <Phone className="h-5 w-5 text-[#244976]" />
-              <p className="mt-4 font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+              <p className="mt-4 font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                 {isRtl ? "الهاتف والفاكس" : "TELEPHONE & FAX"}
               </p>
               <a
@@ -96,7 +96,7 @@ export default async function ContactPage({
 
             <div className="bg-white p-7">
               <Mail className="h-5 w-5 text-[#244976]" />
-              <p className="mt-4 font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+              <p className="mt-4 font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                 {isRtl ? "البريد الإلكتروني" : "OFFICIAL EMAIL"}
               </p>
               <a
@@ -115,7 +115,7 @@ export default async function ContactPage({
 
           <div className="mt-6 flex flex-col items-start justify-between gap-4 border border-[#DCE1E8] bg-white px-7 py-5 sm:flex-row sm:items-center">
             <div>
-              <p className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+              <p className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                 {isRtl ? "القنوات الرسمية" : "OFFICIAL SOCIAL MEDIA"}
               </p>
               <h2 className="mt-1 text-base font-semibold text-[#0F2036]">

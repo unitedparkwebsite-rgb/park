@@ -177,7 +177,7 @@ export default async function ProjectDetailPage({
 
                 {/* Scope of Works */}
                 <div className="border border-[#DCE1E8] bg-white p-6 sm:p-8">
-                  <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.18em] text-[#244976]">
+                  <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-[#244976]">
                     {isRtl ? "نطاق العمل والتفاصيل الهندسية" : "SCOPE OF WORK & ENGINEERING"}
                   </p>
                   <p className="mt-4 text-sm leading-relaxed text-[#465466] sm:text-base">
@@ -185,7 +185,7 @@ export default async function ProjectDetailPage({
                   </p>
 
                   <div className="mt-6 border-t border-[#DCE1E8] pt-5">
-                    <p className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                    <p className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                       {isRtl ? "التخصصات المنفذة" : "WORK SCOPES"}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -208,7 +208,7 @@ export default async function ProjectDetailPage({
               <aside className="space-y-6 lg:col-span-4">
                 <dl className="grid grid-cols-1 gap-px border border-[#DCE1E8] bg-[#DCE1E8]">
                   <div className="bg-white p-5">
-                    <dt className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                    <dt className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                       {copy.locationLabel}
                     </dt>
                     <dd className="mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-[#0F2036]">
@@ -219,7 +219,7 @@ export default async function ProjectDetailPage({
 
                   {project.clientEn && (
                     <div className="bg-white p-5">
-                      <dt className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                      <dt className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                         {isRtl ? "الجهة / العميل" : "CLIENT / AUTHORITY"}
                       </dt>
                       <dd className="mt-1.5 flex items-start gap-1.5 text-sm font-medium text-[#0F2036]">
@@ -235,7 +235,7 @@ export default async function ProjectDetailPage({
 
                   {project.consultantEn && (
                     <div className="bg-white p-5">
-                      <dt className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                      <dt className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                         {isRtl ? "الاستشاري / الجهة المشرفة" : "CONSULTANT / SUPERVISION"}
                       </dt>
                       <dd className="mt-1.5 text-sm font-medium text-[#0F2036]">
@@ -247,7 +247,7 @@ export default async function ProjectDetailPage({
                   )}
 
                   <div className="bg-white p-5">
-                    <dt className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                    <dt className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                       {isRtl ? "القطاع الهندسي المنفذ" : "EXECUTING DIVISION"}
                     </dt>
                     <dd className="mt-2 space-y-1.5">
@@ -261,7 +261,7 @@ export default async function ProjectDetailPage({
                   </div>
 
                   <div className="bg-white p-5">
-                    <dt className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                    <dt className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                       {copy.productsLabel}
                     </dt>
                     <dd className="mt-1.5 font-mono-tech text-sm font-semibold text-[#244976]">
@@ -270,7 +270,7 @@ export default async function ProjectDetailPage({
                   </div>
 
                   <div className="bg-white p-5">
-                    <dt className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                    <dt className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                       {copy.applicationLabel}
                     </dt>
                     <dd className="mt-2 flex flex-wrap gap-1.5">
@@ -316,7 +316,7 @@ export default async function ProjectDetailPage({
               <div className="border border-[#DCE1E8] bg-white lg:col-span-8">
                 {/* 1. Engineering Scope */}
                 <div className="border-b border-[#DCE1E8] p-6 sm:p-8">
-                  <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.16em] text-[#244976]">
+                  <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.16em] text-[#244976]">
                     {isRtl
                       ? "نطاق العمل والتوصيف الهندسي"
                       : "ENGINEERING SCOPE & SPECIFICATION"}
@@ -329,7 +329,7 @@ export default async function ProjectDetailPage({
                 {/* 2. Institutional Metadata Matrix */}
                 <dl className="grid grid-cols-1 gap-px border-b border-[#DCE1E8] bg-[#DCE1E8] sm:grid-cols-2">
                   <div className="bg-white p-5 sm:p-6">
-                    <dt className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                    <dt className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                       {copy.locationLabel}
                     </dt>
                     <dd className="mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-[#0F2036]">
@@ -339,7 +339,7 @@ export default async function ProjectDetailPage({
                   </div>
 
                   <div className="bg-white p-5 sm:p-6">
-                    <dt className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                    <dt className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                       {isRtl ? "القطاع الهندسي المنفذ" : "EXECUTING DIVISION"}
                     </dt>
                     <dd className="mt-1.5 space-y-1.5">
@@ -362,7 +362,7 @@ export default async function ProjectDetailPage({
                         !project.consultantEn ? "sm:col-span-2" : ""
                       }`}
                     >
-                      <dt className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                      <dt className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                         {isRtl ? "الجهة / العميل" : "CLIENT / AUTHORITY"}
                       </dt>
                       <dd className="mt-1.5 flex items-start gap-1.5 text-sm font-medium text-[#0F2036]">
@@ -382,7 +382,7 @@ export default async function ProjectDetailPage({
                         !project.clientEn ? "sm:col-span-2" : ""
                       }`}
                     >
-                      <dt className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                      <dt className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                         {isRtl ? "الاستشاري / الجهة المشرفة" : "CONSULTANT / SUPERVISION"}
                       </dt>
                       <dd className="mt-1.5 text-sm font-medium text-[#0F2036]">
@@ -397,7 +397,7 @@ export default async function ProjectDetailPage({
                 {/* 3. Systems & Disciplines */}
                 <div className="grid grid-cols-1 gap-6 bg-[#FAFBFD] p-6 sm:grid-cols-2 sm:p-8">
                   <div>
-                    <p className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                    <p className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                       {copy.productsLabel}
                     </p>
                     <p className="mt-2 font-mono-tech text-sm font-semibold leading-relaxed text-[#244976]">
@@ -406,7 +406,7 @@ export default async function ProjectDetailPage({
                   </div>
 
                   <div>
-                    <p className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                    <p className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                       {isRtl
                         ? "التخصصات والتطبيقات الهندسية"
                         : "ENGINEERING SCOPES & APPLICATIONS"}
@@ -449,7 +449,7 @@ export default async function ProjectDetailPage({
 
                 {relatedProjects.length > 0 && (
                   <div className="border border-[#DCE1E8] bg-white p-6">
-                    <p className="font-mono-tech text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#244976]">
+                    <p className="font-mono-tech text-[12px] sm:text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#244976]">
                       {isRtl ? sectorLabel.ar : sectorLabel.en}
                     </p>
                     <h2 className="mt-1.5 text-sm font-semibold text-[#0F2036]">
@@ -465,7 +465,7 @@ export default async function ProjectDetailPage({
                           href={`/${locale}/projects/${rp.slug}`}
                           className="group block py-3 first:pt-0 last:pb-0"
                         >
-                          <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <div className="flex items-center justify-between gap-2 text-[12px] sm:text-[11px]">
                             <span className="font-mono-tech font-semibold text-[#244976]">
                               {rp.code}
                             </span>

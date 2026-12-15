@@ -105,7 +105,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
       }`}
     >
       {/* Top thin corporate utility bar */}
-      <div className="hidden border-b border-[#DCE1E8]/70 bg-[#F7F8FA] text-[11px] text-[#465466] md:block">
+      <div className="hidden border-b border-[#DCE1E8]/70 bg-[#F7F8FA] text-[12px] sm:text-[11px] text-[#465466] md:block">
         <div className="mx-auto flex max-w-[1360px] items-center justify-between px-6 py-1.5 lg:px-10">
           <span className="font-medium tracking-wide">
             {isRtl
@@ -200,7 +200,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                             <span className="font-medium">
                               {isRtl ? sec.nameAr : sec.nameEn}
                             </span>
-                            <span className="font-mono-tech text-[11px] text-[#767E80]">
+                            <span className="font-mono-tech text-[12px] sm:text-[11px] text-[#767E80]">
                               {sec.code}
                             </span>
                           </Link>
@@ -290,7 +290,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                 </Link>
               ))}
               <div className="py-3">
-                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#767E80]">
+                <p className="mb-1.5 text-[12px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#767E80]">
                   {isRtl ? "قطاعات المجموعة" : "Group Sectors"}
                 </p>
                 <div className="flex flex-col gap-0.5 ps-3">
@@ -308,7 +308,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
               </div>
               {/* Direct Contact Access on Mobile */}
               <div className="py-3 text-xs text-[#465466]">
-                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#767E80]">
+                <p className="mb-1.5 text-[12px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#767E80]">
                   {isRtl ? "التواصل المباشر" : "Direct Contact"}
                 </p>
                 <div className="flex flex-col gap-0.5 ps-3 font-mono-tech">

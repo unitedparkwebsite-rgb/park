@@ -442,7 +442,7 @@ export function ServiceRequestForm({ locale }: { locale: Locale }) {
 
         {/* Official Reference Block */}
         <div className="mt-6 border border-[#DCE1E8] bg-[#FBFBFC] p-6">
-          <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#767E80]">
+          <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#767E80]">
             {isRtl ? "رقم الطلب المرجعي" : "Request Reference"}
           </p>
           <div className="mt-2 flex items-center justify-between gap-4">
@@ -531,7 +531,7 @@ export function ServiceRequestForm({ locale }: { locale: Locale }) {
 
       {/* Sector Selection */}
       <div>
-        <label className="block font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#244976]">
+        <label className="block font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#244976]">
           {isRtl ? "القطاع الهندسي المطلوب *" : "TARGET BUSINESS SECTOR *"}
         </label>
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -553,7 +553,7 @@ export function ServiceRequestForm({ locale }: { locale: Locale }) {
                   : "border-[#DCE1E8] bg-white hover:border-[#767E80]"
               }`}
             >
-              <span className="font-mono-tech text-[11px] font-semibold text-[#767E80]">
+              <span className="font-mono-tech text-[12px] sm:text-[11px] font-semibold text-[#767E80]">
                 {sec.code}
               </span>
               <p className="mt-1 text-sm font-semibold text-[#0F2036]">
@@ -648,7 +648,7 @@ export function ServiceRequestForm({ locale }: { locale: Locale }) {
           <label className="flex items-center justify-between text-xs font-semibold text-[#0F2036]">
             <span>{isRtl ? "رقم الجوال / الهاتف *" : "Phone Number *"}</span>
             <span
-              className="font-mono-tech text-[11px] font-normal text-[#767E80] [direction:ltr] [unicode-bidi:isolate]"
+              className="font-mono-tech text-[12px] sm:text-[11px] font-normal text-[#767E80] [direction:ltr] [unicode-bidi:isolate]"
               dir="ltr"
             >
               <bdi>+966 5X XXX XXXX</bdi>
@@ -794,7 +794,7 @@ export function ServiceRequestForm({ locale }: { locale: Locale }) {
               <span className="max-w-[140px] truncate sm:max-w-[200px]">
                 {file.name}
               </span>
-              <span className="font-mono-tech text-[10px] text-[#767E80]">
+              <span className="font-mono-tech text-[12px] sm:text-[10px] text-[#767E80]">
                 ({(file.size / (1024 * 1024)).toFixed(1)}MB)
               </span>
               <button

@@ -378,15 +378,15 @@ export function KingdomPresenceMap({ locale }: KingdomPresenceMapProps) {
           <div className="flex items-center gap-4 border-t border-white/10 pt-4 font-mono-tech text-xs sm:border-t-0 sm:pt-0">
             <div className="rounded-xs border border-white/10 bg-white/5 px-3 py-2 text-center">
               <div className="text-lg font-bold text-sky-400">13</div>
-              <div className="text-[10px] text-slate-400">{isRtl ? "منطقة إدارية" : "Regions"}</div>
+              <div className="text-[12px] sm:text-[10px] text-slate-400">{isRtl ? "منطقة إدارية" : "Regions"}</div>
             </div>
             <div className="rounded-xs border border-white/10 bg-white/5 px-3 py-2 text-center">
               <div className="text-lg font-bold text-amber-400">100%</div>
-              <div className="text-[10px] text-slate-400">{isRtl ? "تغطية معتمدة" : "Coverage"}</div>
+              <div className="text-[12px] sm:text-[10px] text-slate-400">{isRtl ? "تغطية معتمدة" : "Coverage"}</div>
             </div>
             <div className="rounded-xs border border-white/10 bg-white/5 px-3 py-2 text-center">
               <div className="text-lg font-bold text-emerald-400">HQ</div>
-              <div className="text-[10px] text-slate-400">{isRtl ? "جدة — المقر" : "Jeddah"}</div>
+              <div className="text-[12px] sm:text-[10px] text-slate-400">{isRtl ? "جدة — المقر" : "Jeddah"}</div>
             </div>
           </div>
         </div>
@@ -402,15 +402,15 @@ export function KingdomPresenceMap({ locale }: KingdomPresenceMapProps) {
           >
             {/* Top Viewport Legend */}
             <div className="absolute top-4 left-4 z-20 flex flex-wrap items-center gap-2 pointer-events-none">
-              <div className="flex items-center gap-2 rounded-xs border border-white/10 bg-[#0A1320]/80 px-2.5 py-1 text-[11px] font-mono-tech backdrop-blur-md">
+              <div className="flex items-center gap-2 rounded-xs border border-white/10 bg-[#0A1320]/80 px-2.5 py-1 text-[12px] sm:text-[11px] font-mono-tech backdrop-blur-md">
                 <span className="h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]" />
                 <span className="text-slate-200">{isRtl ? "المقر الرئيسي (جدة)" : "Corporate HQ"}</span>
               </div>
-              <div className="flex items-center gap-2 rounded-xs border border-white/10 bg-[#0A1320]/80 px-2.5 py-1 text-[11px] font-mono-tech backdrop-blur-md">
+              <div className="flex items-center gap-2 rounded-xs border border-white/10 bg-[#0A1320]/80 px-2.5 py-1 text-[12px] sm:text-[11px] font-mono-tech backdrop-blur-md">
                 <span className="h-2 w-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]" />
                 <span className="text-slate-200">{isRtl ? "تغطية استراتيجية" : "Strategic Hubs"}</span>
               </div>
-              <div className="flex items-center gap-2 rounded-xs border border-white/10 bg-[#0A1320]/80 px-2.5 py-1 text-[11px] font-mono-tech backdrop-blur-md">
+              <div className="flex items-center gap-2 rounded-xs border border-white/10 bg-[#0A1320]/80 px-2.5 py-1 text-[12px] sm:text-[11px] font-mono-tech backdrop-blur-md">
                 <span className="h-2 w-2 rounded-full bg-emerald-400/80" />
                 <span className="text-slate-200">{isRtl ? "نطاق مشاريع معتمد" : "Project Sites"}</span>
               </div>
@@ -541,7 +541,7 @@ export function KingdomPresenceMap({ locale }: KingdomPresenceMapProps) {
                               : ""
                           } ${
                             isStrategic && !isHq && !isSelected ? "max-sm:hidden" : ""
-                          } whitespace-nowrap max-sm:whitespace-normal max-sm:max-w-[140px] max-sm:text-center max-sm:leading-tight rounded-xs border px-2 py-0.5 font-mono-tech text-[10px] font-bold backdrop-blur-md transition-all ${
+                          } whitespace-nowrap max-sm:whitespace-normal max-sm:max-w-[140px] max-sm:text-center max-sm:leading-tight rounded-xs border px-2 py-0.5 font-mono-tech text-[12px] sm:text-[10px] font-bold backdrop-blur-md transition-all ${
                             isSelected
                               ? "border-amber-400/80 bg-amber-500/20 text-amber-200 shadow-md"
                               : isHq
@@ -551,7 +551,7 @@ export function KingdomPresenceMap({ locale }: KingdomPresenceMapProps) {
                         >
                           {isRtl ? hub.nameAr : hub.nameEn}
                           {isHq && (
-                            <span className="mr-1 text-[9px] text-amber-400">
+                            <span className="mr-1 text-[12px] sm:text-[9px] text-amber-400">
                               {isRtl ? " (المقر)" : " (HQ)"}
                             </span>
                           )}
@@ -560,7 +560,7 @@ export function KingdomPresenceMap({ locale }: KingdomPresenceMapProps) {
 
                       {/* Hover Tooltip for Field Coverage Nodes */}
                       {!isHq && !isStrategic && !isSelected && hoveredHub?.id === hub.id && (
-                        <div className="absolute -top-7 whitespace-nowrap rounded-xs border border-white/20 bg-[#070E18]/95 px-2 py-0.5 font-mono-tech text-[10px] text-white shadow-lg backdrop-blur-md">
+                        <div className="absolute -top-7 whitespace-nowrap rounded-xs border border-white/20 bg-[#070E18]/95 px-2 py-0.5 font-mono-tech text-[12px] sm:text-[10px] text-white shadow-lg backdrop-blur-md">
                           {isRtl ? hub.nameAr : hub.nameEn}
                         </div>
                       )}
@@ -571,7 +571,7 @@ export function KingdomPresenceMap({ locale }: KingdomPresenceMapProps) {
             </div>
 
             {/* Bottom Status Ticker */}
-            <div className="absolute right-4 bottom-4 z-20 hidden items-center gap-2 rounded-xs border border-white/10 bg-[#0A1320]/80 px-3 py-1 font-mono-tech text-[11px] text-slate-400 backdrop-blur-md sm:flex">
+            <div className="absolute right-4 bottom-4 z-20 hidden items-center gap-2 rounded-xs border border-white/10 bg-[#0A1320]/80 px-3 py-1 font-mono-tech text-[12px] sm:text-[11px] text-slate-400 backdrop-blur-md sm:flex">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
               <span>
                 {isRtl
@@ -607,7 +607,7 @@ export function KingdomPresenceMap({ locale }: KingdomPresenceMapProps) {
                       <MapPin className="h-3 w-3" />
                       {isRtl ? selectedHub.tagAr : selectedHub.tagEn}
                     </span>
-                    <span className="font-mono-tech text-[11px] text-slate-400">
+                    <span className="font-mono-tech text-[12px] sm:text-[11px] text-slate-400">
                       {selectedHub.lat.toFixed(2)}°N, {selectedHub.lng.toFixed(2)}°E
                     </span>
                   </div>

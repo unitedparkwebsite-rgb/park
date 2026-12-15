@@ -77,7 +77,7 @@ export function ContractingIndustrialHero({ locale, title, description }: Contra
       {/* 3. INDUSTRIAL TOP STATUS BAR */}
       <div className="w-full border-b border-amber-500/20 bg-[#0B1522]/60 backdrop-blur-xs">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-6 py-3.5 text-xs text-[#CBD5E1] lg:px-10">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 font-mono-tech text-[11px]">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 font-mono-tech text-[12px] sm:text-[11px]">
             <Link href={`/${locale}`} className="inline-flex min-h-[44px] items-center -my-2 hover:text-white transition-colors lg:my-0 lg:min-h-0">
               {isRtl ? "الرئيسية" : "Home"}
             </Link>
@@ -89,7 +89,7 @@ export function ContractingIndustrialHero({ locale, title, description }: Contra
             <span className="text-amber-400 font-medium">{isRtl ? "المقاولات العامة" : "Contracting"}</span>
           </nav>
 
-          <div className="flex items-center gap-4 font-mono-tech text-[11px]">
+          <div className="flex items-center gap-4 font-mono-tech text-[12px] sm:text-[11px]">
             <span className="hidden sm:inline-flex items-center gap-1.5 text-amber-400">
               <span className="h-2 w-2 bg-amber-400" />
               <span>{isRtl ? "تنفيذ المشاريع الكبرى والبنية التحتية" : "CIVIL & MEP EXECUTION"}</span>
@@ -111,7 +111,7 @@ export function ContractingIndustrialHero({ locale, title, description }: Contra
         >
           {/* Eyebrow & Sector Code */}
           <div className="flex items-center gap-2 font-mono-tech text-xs font-bold uppercase tracking-[0.2em] text-amber-400">
-            <span className="bg-amber-500 px-2 py-0.5 text-[11px] font-extrabold text-[#0B1522]">
+            <span className="bg-amber-500 px-2 py-0.5 text-[12px] sm:text-[11px] font-extrabold text-[#0B1522]">
               {isRtl ? "القطاع 02" : "SECTOR 02"}
             </span>
             <span>{isRtl ? "المقاولات العامة والأعمال الكهروميكانيكية" : "GENERAL CONTRACTING & ELECTROMECHANICAL"}</span>
@@ -164,7 +164,7 @@ export function ContractingIndustrialHero({ locale, title, description }: Contra
                     <h2 className="text-xs font-bold text-white">
                       {isRtl ? pillar.titleAr : pillar.titleEn}
                     </h2>
-                    <p className="mt-0.5 font-mono-tech text-[10px] text-[#94A3B8]">
+                    <p className="mt-0.5 font-mono-tech text-[12px] sm:text-[10px] text-[#94A3B8]">
                       {isRtl ? pillar.descAr : pillar.descEn}
                     </p>
                   </div>

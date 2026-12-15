@@ -33,7 +33,7 @@ export function SubpageHeader({
             <span className="font-medium text-[#244976]">{breadcrumbLabel}</span>
           </div>
           {metaBadge && (
-            <span className="font-mono-tech text-[11px] uppercase tracking-wider text-[#244976]">
+            <span className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#244976]">
               {metaBadge}
             </span>
           )}
@@ -42,7 +42,7 @@ export function SubpageHeader({
         <Reveal>
           <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
-              <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.18em] text-[#244976]">
+              <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-[#244976]">
                 {eyebrow}
               </p>
               <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-[#0F2036] sm:text-4xl lg:text-[44px]">

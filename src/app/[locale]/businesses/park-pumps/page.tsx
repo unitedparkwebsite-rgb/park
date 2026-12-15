@@ -322,7 +322,7 @@ export default async function ParkPumpsPage({
                   sizes="(max-width: 1024px) 45vw, 240px"
                   className="max-h-40 w-auto object-contain"
                 />
-                <span className="font-mono-tech mt-3 text-[11px] font-semibold text-[#244976]">
+                <span className="font-mono-tech mt-3 text-[12px] sm:text-[11px] font-semibold text-[#244976]">
                   {isRtl ? "مضخات متعددة المراحل" : "Multistage Booster Sets"}
                 </span>
               </div>
@@ -335,7 +335,7 @@ export default async function ParkPumpsPage({
                   sizes="(max-width: 1024px) 45vw, 240px"
                   className="max-h-40 w-auto object-contain"
                 />
-                <span className="font-mono-tech mt-3 text-[11px] font-semibold text-[#244976]">
+                <span className="font-mono-tech mt-3 text-[12px] sm:text-[11px] font-semibold text-[#244976]">
                   {isRtl ? "مضخات السحب الأفقي" : "End-Suction Industrial"}
                 </span>
               </div>
@@ -363,7 +363,7 @@ export default async function ParkPumpsPage({
         <div className="mx-auto max-w-[1360px] px-6 lg:px-10">
           <div className="flex flex-col justify-between gap-4 border-b border-[#DCE1E8] pb-6 sm:flex-row sm:items-end">
             <div>
-              <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
+              <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
                 {isRtl ? "نطاق التوريد والتركيب والضمان الموثق" : "DELIVERY TIERS & WARRANTY GOVERNANCE"}
               </p>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#0F2036] sm:text-3xl">
@@ -389,7 +389,7 @@ export default async function ParkPumpsPage({
                       {tier.code}
                     </span>
                     <span
-                      className={`border px-2 py-0.5 text-[10px] font-semibold ${
+                      className={`border px-2 py-0.5 text-[12px] sm:text-[10px] font-semibold ${
                         tier.tierType === "core"
                           ? "border-[#244976]/30 bg-[#EEF3F8] text-[#244976]"
                           : "border-amber-200 bg-amber-50 text-amber-900"
@@ -420,7 +420,7 @@ export default async function ParkPumpsPage({
                     : "Two-Year Limited Equipment Warranty Governance"}
                 </span>
               </div>
-              <span className="font-mono-tech text-[11px] text-[#767E80]">
+              <span className="font-mono-tech text-[12px] sm:text-[11px] text-[#767E80]">
                 {isRtl ? "يسري وفق شروط التشغيل القياسية والعقد المعتمد" : "SUBJECT TO STANDARD O&M COMPLIANCE"}
               </span>
             </div>
@@ -452,7 +452,7 @@ export default async function ParkPumpsPage({
         <div className="mx-auto max-w-[1360px] px-6 lg:px-10">
           <div className="flex flex-col justify-between gap-4 border-b border-[#DCE1E8] pb-6 sm:flex-row sm:items-end">
             <div>
-              <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
+              <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
                 {isRtl ? "محفظة المنتجات والأنظمة الهندسية" : "PRODUCTS & SYSTEMS PORTFOLIO"}
               </p>
               <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#0F2036] sm:text-4xl">
@@ -480,7 +480,7 @@ export default async function ParkPumpsPage({
                       <h3 className="text-2xl font-bold text-[#0F2036] sm:text-3xl">
                         {portfolio.brand}
                       </h3>
-                      <span className="border border-[#244976]/30 bg-white px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold text-[#244976]">
+                      <span className="border border-[#244976]/30 bg-white px-2.5 py-0.5 font-mono-tech text-[12px] sm:text-[10px] font-semibold text-[#244976]">
                         {portfolio.badge}
                       </span>
                     </div>
@@ -516,7 +516,7 @@ export default async function ParkPumpsPage({
                             height={220}
                             className="max-h-40 w-auto object-contain transition-transform duration-300"
                           />
-                          <span className="absolute end-2 top-2 rounded-xs border border-slate-200/80 bg-white/90 px-2 py-0.5 font-mono-tech text-[10px] font-bold text-[#244976]">
+                          <span className="absolute end-2 top-2 rounded-xs border border-slate-200/80 bg-white/90 px-2 py-0.5 font-mono-tech text-[12px] sm:text-[10px] font-bold text-[#244976]">
                             {prod.code}
                           </span>
                         </div>
@@ -538,7 +538,7 @@ export default async function ParkPumpsPage({
                       <div className="mt-5 border-t border-[#DCE1E8]/70 pt-3">
                         <Link
                           href={`/${locale}/request-service?sector=park-pumps`}
-                          className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] font-bold text-[#244976] transition-colors hover:text-[#0F2036] max-lg:min-h-[44px]"
+                          className="inline-flex items-center gap-1.5 font-mono-tech text-[12px] sm:text-[11px] font-bold text-[#244976] transition-colors hover:text-[#0F2036] max-lg:min-h-[44px]"
                         >
                           <span>{isRtl ? "طلب مواصفات فنية أو فحص" : "Request Technical Specs"}</span>
                           <Arrow className="h-3 w-3 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
@@ -599,12 +599,12 @@ export default async function ParkPumpsPage({
                         sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />
-                      <span className="absolute top-3 start-3 border border-white/25 bg-[#0F2036]/85 px-2 py-0.5 font-mono-tech text-[10px] font-semibold text-white">
+                      <span className="absolute top-3 start-3 border border-white/25 bg-[#0F2036]/85 px-2 py-0.5 font-mono-tech text-[12px] sm:text-[10px] font-semibold text-white">
                         {project.code}
                       </span>
                     </div>
                     <div className="p-5">
-                      <span className="font-mono-tech text-[10px] font-semibold text-[#244976]">
+                      <span className="font-mono-tech text-[12px] sm:text-[10px] font-semibold text-[#244976]">
                         {isRtl ? sec.ar : sec.en}
                       </span>
                       <h3 className="mt-1.5 text-base font-bold text-[#0F2036] group-hover:text-[#244976]">
@@ -636,7 +636,7 @@ export default async function ParkPumpsPage({
       <section className="border-b border-[#DCE1E8] bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-[1360px] px-6 lg:px-10">
           <div className="max-w-2xl">
-            <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
+            <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
               {isRtl ? "خدمات الصيانة والتشغيل" : "LIFECYCLE ENGINEERING & SUPPORT"}
             </p>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#0F2036] sm:text-4xl">
@@ -663,7 +663,7 @@ export default async function ParkPumpsPage({
                     <div className="flex h-12 w-12 items-center justify-center border border-[#244976]/30 bg-[#EEF3F8] text-[#244976]">
                       <Icon className="h-6 w-6" />
                     </div>
-                    <span className="font-mono-tech mt-4 block text-[11px] font-semibold uppercase tracking-wider text-[#244976]">
+                    <span className="font-mono-tech mt-4 block text-[12px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#244976]">
                       {srv.metric}
                     </span>
                     <h3 className="mt-2 text-lg font-bold text-[#0F2036]">
@@ -686,7 +686,7 @@ export default async function ParkPumpsPage({
         <div className="mx-auto max-w-[1360px] px-6 lg:px-10">
           <div className="flex flex-col justify-between gap-4 border-b border-white/15 pb-6 sm:flex-row sm:items-end">
             <div>
-              <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B4B8BB]">
+              <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B4B8BB]">
                 {isRtl ? "النطاقات الهندسية المعتمدة" : "CAPABILITIES & APPLICATION MATRIX"}
               </p>
               <h2 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">

@@ -73,7 +73,7 @@ export function RealEstateApproach({ locale }: Props) {
                     <span className="font-mono-tech text-xs font-bold text-[#244976]">
                       {p.step}
                     </span>
-                    <span className="text-[11px] font-medium text-[#6C7785]">
+                    <span className="text-[12px] sm:text-[11px] font-medium text-[#6C7785]">
                       {isRtl ? p.noteAr : p.noteEn}
                     </span>
                   </div>

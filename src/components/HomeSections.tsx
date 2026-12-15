@@ -39,7 +39,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
           {/* Left Column: Year Anchor & Footprint */}
           <div className="border-b border-[#DCE1E8] p-6 sm:p-10 lg:col-span-5 lg:border-b-0 lg:border-e lg:py-20 lg:pe-12 lg:ps-10">
             <Reveal>
-              <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
+              <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
                 {isRtl ? "نبذة عن المجموعة" : "CORPORATE HERITAGE"}
               </p>
               <div className="mt-5 flex flex-col items-start gap-2 sm:flex-row sm:items-baseline sm:gap-4 lg:flex-col lg:items-start lg:gap-2 xl:flex-row xl:items-baseline xl:gap-4">
@@ -78,14 +78,14 @@ export function HomeSections({ locale }: { locale: Locale }) {
 
               {/* Key Coverage Cities */}
               <div className="mt-4">
-                <p className="font-mono-tech text-[10px] uppercase tracking-wider text-[#767E80]">
+                <p className="font-mono-tech text-[12px] sm:text-[10px] uppercase tracking-wider text-[#767E80]">
                   {isRtl ? "مواقع المشاريع المنفذة:" : "DOCUMENTED PROJECT LOCATIONS:"}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {(isRtl ? COMPANY_INFO.citiesAr : COMPANY_INFO.citiesEn).map((city) => (
                     <span
                       key={city}
-                      className="border border-[#DCE1E8] bg-[#F7F8FA] px-2 py-0.5 text-[11px] font-medium text-[#465466]"
+                      className="border border-[#DCE1E8] bg-[#F7F8FA] px-2 py-0.5 text-[12px] sm:text-[11px] font-medium text-[#465466]"
                     >
                       {city}
                     </span>
@@ -98,7 +98,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
           {/* Right Column: Who We Are + Mission */}
           <div className="p-6 sm:p-10 lg:col-span-7 lg:py-20 lg:pe-10 lg:ps-12">
             <Reveal delay={0.06}>
-              <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
+              <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
                 {isRtl ? "الهوية والرؤية" : "IDENTITY & VISION"}
               </p>
               <h2 className="mt-4 text-2xl font-semibold leading-snug tracking-tight text-[#0F2036] sm:text-3xl">
@@ -109,7 +109,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
               </p>
               <div className="mt-7 grid grid-cols-1 gap-5 border-t border-[#DCE1E8] pt-7 sm:grid-cols-2">
                 <div className="border border-transparent p-3 transition-colors hover:border-[#DCE1E8] hover:bg-[#F7F8FA]/60">
-                  <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-widest text-[#767E80]">
+                  <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-widest text-[#767E80]">
                     {isRtl ? "الرؤية" : "VISION"}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-[#0F2036]">
@@ -117,7 +117,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
                   </p>
                 </div>
                 <div className="border border-transparent p-3 transition-colors hover:border-[#DCE1E8] hover:bg-[#F7F8FA]/60">
-                  <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-widest text-[#767E80]">
+                  <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-widest text-[#767E80]">
                     {isRtl ? "الرسالة" : "MISSION"}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-[#0F2036]">
@@ -136,7 +136,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
           <Reveal>
             <div className="flex flex-col justify-between gap-4 border-b border-[#DCE1E8] pb-6 sm:flex-row sm:items-end">
               <div>
-                <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
+                <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
                   {isRtl ? "قطاعات الأعمال التخصصية" : "SPECIALIZED BUSINESS SECTORS"}
                 </p>
                 <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#0F2036] sm:text-4xl">
@@ -236,7 +236,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
           <Reveal>
             <div className="grid grid-cols-1 gap-5 border-b border-white/15 pb-8 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-7">
-                <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B4B8BB]">
+                <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B4B8BB]">
                   {isRtl
                     ? "النطاقات الهندسية — بارك للمضخات"
                     : "ENGINEERING DOMAINS · PARK PUMPS"}
@@ -287,7 +287,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
           <Reveal>
             <div className="flex flex-col justify-between gap-5 border-b border-[#DCE1E8] pb-8 md:flex-row md:items-end">
               <div>
-                <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
+                <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
                   {isRtl ? "سجل الإنجازات المختارة" : "FEATURED PROJECTS"}
                 </p>
                 <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#0F2036] sm:text-4xl">
@@ -341,7 +341,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
                     </p>
 
                     <div className="mt-6 border-t border-[#DCE1E8] pt-5">
-                      <p className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                      <p className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                         {copy.productsLabel}
                       </p>
                       <p className="mt-1.5 font-mono-tech text-sm font-semibold text-[#244976]">
@@ -350,7 +350,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
                     </div>
 
                     <div className="mt-5">
-                      <p className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                      <p className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                         {copy.applicationLabel}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -401,7 +401,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     />
-                    <span className="font-mono-tech absolute end-3 top-3 bg-[#0F2036]/80 px-2 py-0.5 text-[11px] font-semibold text-white">
+                    <span className="font-mono-tech absolute end-3 top-3 bg-[#0F2036]/80 px-2 py-0.5 text-[12px] sm:text-[11px] font-semibold text-white">
                       {proj.code}
                     </span>
                   </div>
@@ -444,7 +444,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
           <Reveal>
             <div className="flex flex-col justify-between gap-4 border-b border-[#DCE1E8] pb-6 sm:flex-row sm:items-end">
               <div>
-                <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
+                <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
                   {isRtl ? "العملاء والجهات والمطورون" : "INSTITUTIONAL CLIENTS & PROJECT DESTINATIONS"}
                 </p>
                 <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#0F2036] sm:text-4xl">
@@ -469,7 +469,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
                   <div>
                     {/* Header: Badge & Category */}
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono-tech text-[10px] uppercase tracking-wider text-[#244976]">
+                      <span className="font-mono-tech text-[12px] sm:text-[10px] uppercase tracking-wider text-[#244976]">
                         {isRtl ? client.badgeAr : client.badgeEn}
                       </span>
                     </div>
@@ -497,7 +497,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
                       {isRtl ? client.nameAr : client.nameEn}
                     </h3>
                   </div>
-                  <p className="mt-3 border-t border-[#DCE1E8]/70 pt-2 text-[11px] text-[#767E80]">
+                  <p className="mt-3 border-t border-[#DCE1E8]/70 pt-2 text-[12px] sm:text-[11px] text-[#767E80]">
                     {isRtl ? client.categoryAr : client.categoryEn}
                   </p>
                 </div>
@@ -513,7 +513,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
           <Reveal>
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <div>
-                <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
+                <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
                   {isRtl ? "علامات التصنيع وتقنيات الضخ" : "MANUFACTURING & TECHNICAL BRANDS"}
                 </p>
                 <h2 className="mt-2 text-2xl font-semibold text-[#0F2036] sm:text-3xl">
@@ -563,7 +563,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
                       {partner.name}
                     </p>
                   </div>
-                  <span className="mt-2 inline-block border border-[#DCE1E8] bg-[#F7F8FA] px-2 py-0.5 text-[10px] font-medium text-[#465466]">
+                  <span className="mt-2 inline-block border border-[#DCE1E8] bg-[#F7F8FA] px-2 py-0.5 text-[12px] sm:text-[10px] font-medium text-[#465466]">
                     {isRtl ? partner.statusBadgeAr : partner.statusBadgeEn}
                   </span>
                 </div>
@@ -578,7 +578,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
         <div className="mx-auto max-w-[1360px] px-5 sm:px-6 lg:px-10">
           <Reveal>
             <div className="max-w-2xl">
-              <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
+              <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
                 {isRtl ? "منهجية الخدمة والدعم الميداني" : "ENGINEERING COMMITMENTS"}
               </p>
               <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#0F2036]">

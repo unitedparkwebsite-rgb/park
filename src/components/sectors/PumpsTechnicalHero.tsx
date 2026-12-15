@@ -63,7 +63,7 @@ export function PumpsTechnicalHero({ locale, title, description }: PumpsTechnica
       {/* 3. TECHNICAL TELEMETRY TOP BAR */}
       <div className="w-full border-b border-white/15 bg-[#0A1526]/50 backdrop-blur-xs">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-6 py-3.5 text-xs text-[#C5D2E0] lg:px-10">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 font-mono-tech text-[11px]">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 font-mono-tech text-[12px] sm:text-[11px]">
             <Link href={`/${locale}`} className="inline-flex min-h-[44px] items-center -my-2 hover:text-white transition-colors lg:my-0 lg:min-h-0">
               {isRtl ? "الرئيسية" : "Home"}
             </Link>
@@ -75,7 +75,7 @@ export function PumpsTechnicalHero({ locale, title, description }: PumpsTechnica
             <span className="text-[#38BDF8] font-medium">{isRtl ? "أنظمة ضخ المياه" : "Water Pumping"}</span>
           </nav>
 
-          <div className="flex items-center gap-4 font-mono-tech text-[11px]">
+          <div className="flex items-center gap-4 font-mono-tech text-[12px] sm:text-[11px]">
             <span className="hidden sm:inline-flex items-center gap-1.5 text-emerald-400">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
               <span>{isRtl ? "حلول هندسية وتوريد وصيانة متكاملة" : "INTEGRATED SUPPLY & SERVICE"}</span>
@@ -159,7 +159,7 @@ export function PumpsTechnicalHero({ locale, title, description }: PumpsTechnica
               {PARTNERS_LIST.map((p) => (
                 <span
                   key={p.name}
-                  className="border border-white/15 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-white transition-colors hover:border-[#38BDF8]"
+                  className="border border-white/15 bg-white/5 px-2.5 py-0.5 text-[12px] sm:text-[11px] font-medium text-white transition-colors hover:border-[#38BDF8]"
                 >
                   {p.name}
                 </span>

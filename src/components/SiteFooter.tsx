@@ -45,7 +45,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         <div className="mx-auto grid max-w-[1360px] grid-cols-1 gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:px-10">
           {/* Column 1: Group Overview */}
           <div>
-            <p className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#B4B8BB]">
+            <p className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-[0.16em] text-[#B4B8BB]">
               {isRtl ? "المجموعة" : "CORPORATE"}
             </p>
             <ul className="mt-4 space-y-0.5 text-sm text-[#E2E4E3]/85 lg:space-y-2.5">
@@ -76,7 +76,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
 
           {/* Column 2: Three Operating Sectors */}
           <div>
-            <p className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#B4B8BB]">
+            <p className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-[0.16em] text-[#B4B8BB]">
               {isRtl ? "قطاعات المجموعة" : "OUR BUSINESSES"}
             </p>
             <ul className="mt-4 space-y-0.5 text-sm text-[#E2E4E3]/85 lg:space-y-2.5">
@@ -100,7 +100,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
 
           {/* Column 3: Jeddah HQ */}
           <div>
-            <p className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#B4B8BB]">
+            <p className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-[0.16em] text-[#B4B8BB]">
               {isRtl ? "المقر الرئيسي — جدة" : "HEADQUARTERS — JEDDAH"}
             </p>
             <ul className="mt-4 space-y-3 text-sm text-[#E2E4E3]/85">
@@ -134,7 +134,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
 
           {/* Column 4: Connect & Channels */}
           <div>
-            <p className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#B4B8BB]">
+            <p className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-[0.16em] text-[#B4B8BB]">
               {isRtl ? "التواصل والقنوات الرسمية" : "OFFICIAL CHANNELS"}
             </p>
             <SocialMediaLinks locale={locale} variant="footer" />
@@ -158,7 +158,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                 ? `© ${new Date().getFullYear()} مجموعة بارك المتحدة (United Park Group). جميع الحقوق محفوظة.`
                 : `© ${new Date().getFullYear()} United Park Group (United Park Co.). All rights reserved.`}
             </span>
-            <span className="font-mono-tech text-[11px]">
+            <span className="font-mono-tech text-[12px] sm:text-[11px]">
               {isRtl ? "جدة · المملكة العربية السعودية" : "JEDDAH · SAUDI ARABIA"}
             </span>
           </div>

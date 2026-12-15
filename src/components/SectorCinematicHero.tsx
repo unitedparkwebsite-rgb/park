@@ -128,11 +128,11 @@ export function SectorCinematicHero({
 
           <div className="flex items-center gap-3">
             {metaBadge && (
-              <span className="font-mono-tech border border-white/20 bg-white/5 px-2.5 py-0.5 text-[10.5px] uppercase tracking-wider text-[#E2E4E3]">
+              <span className="font-mono-tech border border-white/20 bg-white/5 px-2.5 py-0.5 text-[12px] sm:text-[10.5px] uppercase tracking-wider text-[#E2E4E3]">
                 {metaBadge}
               </span>
             )}
-            <span className="hidden items-center gap-1.5 font-mono-tech text-[10.5px] text-emerald-400 sm:inline-flex">
+            <span className="hidden items-center gap-1.5 font-mono-tech text-[12px] sm:text-[10.5px] text-emerald-400 sm:inline-flex">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
               <span>{isRtl ? "فيديو سينمائي مخصص" : "CINEMATIC EXPERIENCE"}</span>
             </span>
@@ -150,7 +150,7 @@ export function SectorCinematicHero({
         >
           {/* Eyebrow & Code */}
           <div className="flex items-center gap-3 font-mono-tech text-xs font-semibold uppercase tracking-[0.2em] text-[#A6C4E6]">
-            <span className="border border-[#386CA6] bg-[#244976]/60 px-2 py-0.5 text-[11px] text-white">
+            <span className="border border-[#386CA6] bg-[#244976]/60 px-2 py-0.5 text-[12px] sm:text-[11px] text-white">
               SECTOR {code}
             </span>
             <span>{eyebrow}</span>
@@ -191,7 +191,7 @@ export function SectorCinematicHero({
       {/* 5. BOTTOM STATUS STRIP & SECTION TRANSITION */}
       <div className="w-full border-t border-white/10 bg-[#0F2036]/50">
         <div className="mx-auto flex max-w-[1360px] flex-col justify-between gap-3 px-6 py-3.5 text-xs text-[#B4B8BB] sm:flex-row sm:items-center lg:px-10">
-          <div className="flex items-center gap-2 font-mono-tech text-[11px]">
+          <div className="flex items-center gap-2 font-mono-tech text-[12px] sm:text-[11px]">
             <Sparkles className="h-3.5 w-3.5 text-[#A6C4E6]" />
             <span>
               {isRtl
@@ -202,7 +202,7 @@ export function SectorCinematicHero({
 
           <a
             href={`#${nextSectionId}`}
-            className="group inline-flex items-center gap-1.5 font-mono-tech text-[11px] text-[#A6C4E6] transition-colors hover:text-white"
+            className="group inline-flex items-center gap-1.5 font-mono-tech text-[12px] sm:text-[11px] text-[#A6C4E6] transition-colors hover:text-white"
           >
             <span>{isRtl ? "متابعة التفاصيل والخدمات" : "Explore Sector Details"}</span>
             <ArrowDown className="h-3.5 w-3.5 transition-transform group-hover:translate-y-0.5" />

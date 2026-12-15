@@ -113,7 +113,7 @@ export function ContractingExecutionProcess({ locale }: { locale: Locale }) {
 
                     {/* Step Body */}
                     <div className="mt-6 flex flex-col items-center">
-                      <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-[#767E80]">
+                      <span className="font-mono-tech text-[12px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#767E80]">
                         PHASE {stage.step}
                       </span>
                       <h3 className="mt-1.5 text-base font-bold text-[#0F2036] leading-snug">
@@ -124,7 +124,7 @@ export function ContractingExecutionProcess({ locale }: { locale: Locale }) {
                       </p>
 
                       <div className="mt-4 border-t border-[#DCE1E8] pt-2 w-full">
-                        <span className="font-mono-tech text-[10px] text-[#244976] font-semibold">
+                        <span className="font-mono-tech text-[12px] sm:text-[10px] text-[#244976] font-semibold">
                           {isRtl ? stage.deliverableAr : stage.deliverableEn}
                         </span>
                       </div>
@@ -146,7 +146,7 @@ export function ContractingExecutionProcess({ locale }: { locale: Locale }) {
                   </div>
 
                   <div className="border border-[#DCE1E8] bg-[#F7F8FA] p-5">
-                    <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-[#767E80]">
+                    <span className="font-mono-tech text-[12px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#767E80]">
                       PHASE {stage.step}
                     </span>
                     <h3 className="mt-1 text-base font-bold text-[#0F2036]">
@@ -156,7 +156,7 @@ export function ContractingExecutionProcess({ locale }: { locale: Locale }) {
                       {isRtl ? stage.descAr : stage.descEn}
                     </p>
                     <div className="mt-3 border-t border-[#DCE1E8] pt-2">
-                      <span className="font-mono-tech text-[11px] font-semibold text-[#244976]">
+                      <span className="font-mono-tech text-[12px] sm:text-[11px] font-semibold text-[#244976]">
                         {isRtl ? stage.deliverableAr : stage.deliverableEn}
                       </span>
                     </div>

@@ -75,10 +75,10 @@ export function HeroVideoStage({ locale }: { locale: Locale }) {
 
       {/* Top Corporate Status Strip */}
       <div className="mx-auto flex w-full max-w-[1360px] items-center justify-between border-b border-white/12 px-5 py-2.5 sm:px-6 lg:px-10">
-        <span className="font-mono-tech text-[10.5px] uppercase tracking-[0.2em] text-[#E2E4E3] sm:text-[11px]">
+        <span className="font-mono-tech text-[12px] uppercase tracking-[0.2em] text-[#E2E4E3] sm:text-[11px]">
           {copy.heroEyebrow}
         </span>
-        <span className="hidden items-center gap-2 font-mono-tech text-[10.5px] text-[#B4B8BB] sm:inline-flex sm:text-[11px]">
+        <span className="hidden items-center gap-2 font-mono-tech text-[12px] text-[#B4B8BB] sm:inline-flex sm:text-[11px]">
           <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400/80 animate-pulse" />
           <span>{copy.videoSlotHint}</span>
         </span>
@@ -138,7 +138,7 @@ export function HeroVideoStage({ locale }: { locale: Locale }) {
       <div className="border-t border-white/12 bg-[#0F2036]/80 backdrop-blur-xs">
         <div className="mx-auto grid max-w-[1360px] grid-cols-2 divide-x divide-white/12 rtl:divide-x-reverse sm:grid-cols-4">
           <div className="px-5 py-2.5 sm:px-6 sm:py-3 lg:px-10">
-            <p className="font-mono-tech text-[10px] uppercase tracking-wider text-[#B4B8BB] sm:text-[10.5px]">
+            <p className="font-mono-tech text-[12px] uppercase tracking-wider text-[#B4B8BB] sm:text-[10.5px]">
               {isRtl ? "سنة التأسيس" : "ESTABLISHED"}
             </p>
             <p className="mt-0.5 text-[13px] font-semibold text-white sm:text-[15px]">
@@ -146,7 +146,7 @@ export function HeroVideoStage({ locale }: { locale: Locale }) {
             </p>
           </div>
           <div className="px-5 py-2.5 sm:px-6 sm:py-3 lg:px-10">
-            <p className="font-mono-tech text-[10px] uppercase tracking-wider text-[#B4B8BB] sm:text-[10.5px]">
+            <p className="font-mono-tech text-[12px] uppercase tracking-wider text-[#B4B8BB] sm:text-[10.5px]">
               {isRtl ? "قطاعات المجموعة" : "CORE SECTORS"}
             </p>
             <p className="mt-0.5 text-[12px] font-semibold text-white sm:text-[13.5px]">
@@ -156,7 +156,7 @@ export function HeroVideoStage({ locale }: { locale: Locale }) {
             </p>
           </div>
           <div className="border-t border-white/12 px-5 py-2.5 sm:border-t-0 sm:px-6 sm:py-3 lg:px-10">
-            <p className="font-mono-tech text-[10px] uppercase tracking-wider text-[#B4B8BB] sm:text-[10.5px]">
+            <p className="font-mono-tech text-[12px] uppercase tracking-wider text-[#B4B8BB] sm:text-[10.5px]">
               {isRtl ? "سجل المشاريع" : "PROJECT REGISTRY"}
             </p>
             <p className="mt-0.5 text-[13px] font-semibold text-white sm:text-[15px]">
@@ -164,7 +164,7 @@ export function HeroVideoStage({ locale }: { locale: Locale }) {
             </p>
           </div>
           <div className="border-t border-white/12 px-5 py-2.5 sm:border-t-0 sm:px-6 sm:py-3 lg:px-10">
-            <p className="font-mono-tech text-[10px] uppercase tracking-wider text-[#B4B8BB] sm:text-[10.5px]">
+            <p className="font-mono-tech text-[12px] uppercase tracking-wider text-[#B4B8BB] sm:text-[10.5px]">
               {isRtl ? "علامات التصنيع" : "GLOBAL BRANDS"}
             </p>
             <p className="mt-0.5 text-[13px] font-semibold text-white sm:text-[15px]">

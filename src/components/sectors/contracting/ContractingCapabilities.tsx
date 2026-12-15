@@ -200,7 +200,7 @@ export function ContractingCapabilities({ locale }: { locale: Locale }) {
                       aria-hidden="true"
                       className="absolute inset-0 bg-gradient-to-t from-[#0A1526]/60 via-transparent to-transparent opacity-80"
                     />
-                    <span className="absolute bottom-3 start-3 border border-white/20 bg-[#0A1526]/80 px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold text-white backdrop-blur-xs">
+                    <span className="absolute bottom-3 start-3 border border-white/20 bg-[#0A1526]/80 px-2.5 py-0.5 font-mono-tech text-[12px] sm:text-[10px] font-semibold text-white backdrop-blur-xs">
                       {isRtl ? cap.tagAr : cap.tagEn}
                     </span>
                   </div>
@@ -223,7 +223,7 @@ export function ContractingCapabilities({ locale }: { locale: Locale }) {
 
                       {/* Structural Highlights Grid */}
                       <div className="mt-6 border-t border-[#DCE1E8] pt-6">
-                        <span className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#244976]">
+                        <span className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#244976]">
                           {isRtl ? "نطاق الاختصاص والتنفيذ:" : "CORE SPECIFICATIONS & SCOPE:"}
                         </span>
                         <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">

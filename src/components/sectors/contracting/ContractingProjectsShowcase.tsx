@@ -90,13 +90,13 @@ export function ContractingProjectsShowcase({ locale }: ProjectsShowcaseProps) {
                         aria-hidden="true"
                         className="absolute inset-0 bg-gradient-to-t from-[#0A1526]/85 via-transparent to-transparent"
                       />
-                      <span className="absolute bottom-3 start-3 border border-white/20 bg-[#0A1526]/85 px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold text-white backdrop-blur-xs">
+                      <span className="absolute bottom-3 start-3 border border-white/20 bg-[#0A1526]/85 px-2.5 py-0.5 font-mono-tech text-[12px] sm:text-[10px] font-semibold text-white backdrop-blur-xs">
                         {isRtl ? sectorLabel.ar : sectorLabel.en}
                       </span>
-                      <span className="absolute top-3 start-3 border border-white/20 bg-[#0A1526]/85 px-2 py-0.5 font-mono-tech text-[10px] font-semibold text-white backdrop-blur-xs">
+                      <span className="absolute top-3 start-3 border border-white/20 bg-[#0A1526]/85 px-2 py-0.5 font-mono-tech text-[12px] sm:text-[10px] font-semibold text-white backdrop-blur-xs">
                         {project.code}
                       </span>
-                      <span className="absolute top-3 end-3 flex items-center gap-1 border border-white/20 bg-[#0A1526]/85 px-2 py-0.5 font-mono-tech text-[10px] text-[#38BDF8] backdrop-blur-xs">
+                      <span className="absolute top-3 end-3 flex items-center gap-1 border border-white/20 bg-[#0A1526]/85 px-2 py-0.5 font-mono-tech text-[12px] sm:text-[10px] text-[#38BDF8] backdrop-blur-xs">
                         {project.images.length > 1 ? (
                           <>
                             <Camera className="h-3 w-3" />
@@ -135,7 +135,7 @@ export function ContractingProjectsShowcase({ locale }: ProjectsShowcaseProps) {
                   <div className="border-t border-[#DCE1E8] px-5 py-3">
                     <Link
                       href={`/${locale}/projects/${project.slug}`}
-                      className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] font-semibold text-[#244976] transition-colors hover:text-[#0F2036]"
+                      className="inline-flex items-center gap-1.5 font-mono-tech text-[12px] sm:text-[11px] font-semibold text-[#244976] transition-colors hover:text-[#0F2036]"
                     >
                       <span>
                         {isRtl ? "استعراض دراسة المشروع الكاملة" : "Open Full Case Study"}

@@ -416,18 +416,18 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
                         />
                         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0F2036]/75 to-transparent" />
                         <div className="absolute top-3 flex items-center gap-2 start-3">
-                          <span className="border border-white/25 bg-[#0F2036]/85 px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-xs">
+                          <span className="border border-white/25 bg-[#0F2036]/85 px-2.5 py-0.5 font-mono-tech text-[12px] sm:text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-xs">
                             {project.code}
                           </span>
                           {project.images.length > 1 && (
-                            <span className="inline-flex items-center gap-1 border border-white/25 bg-[#0F2036]/85 px-2 py-0.5 font-mono-tech text-[10px] text-white backdrop-blur-xs">
+                            <span className="inline-flex items-center gap-1 border border-white/25 bg-[#0F2036]/85 px-2 py-0.5 font-mono-tech text-[12px] sm:text-[10px] text-white backdrop-blur-xs">
                               <Camera className="h-3 w-3" />
                               {project.images.length}
                             </span>
                           )}
                         </div>
                         <div className="absolute bottom-3 flex items-center justify-between gap-2 inset-x-3">
-                          <p className="font-mono-tech text-[11px] font-semibold tracking-wider text-white line-clamp-1">
+                          <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold tracking-wider text-white line-clamp-1">
                             {project.products.slice(0, 2).join(" · ")}
                           </p>
                         </div>
@@ -444,7 +444,7 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
                               </span>
                             </span>
                             {project.isGovernment && (
-                              <span className="shrink-0 border border-[#244976]/20 bg-[#EEF3F8] px-2 py-0.5 text-[10px] font-semibold text-[#244976]">
+                              <span className="shrink-0 border border-[#244976]/20 bg-[#EEF3F8] px-2 py-0.5 text-[12px] sm:text-[10px] font-semibold text-[#244976]">
                                 {isRtl ? "قطاع عام / مرافق" : "PUBLIC"}
                               </span>
                             )}
@@ -472,7 +472,7 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
 
                         {/* Footer Strip */}
                         <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#DCE1E8]/70 pt-3.5">
-                          <span className="text-[10.5px] font-medium text-[#465466]">
+                          <span className="text-[12px] sm:text-[10.5px] font-medium text-[#465466]">
                             {isCompleted
                               ? isRtl
                                 ? "منجز"
@@ -547,20 +547,20 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
                         {/* Band 1 — Metadata Header */}
                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE1E8]/80 bg-[#F7F8FA] px-5 py-2.5">
                           <div className="flex min-w-0 items-center gap-2">
-                            <span className="shrink-0 border border-[#DCE1E8] bg-white px-2 py-0.5 font-mono-tech text-[10.5px] font-semibold uppercase tracking-wider text-[#0F2036]">
+                            <span className="shrink-0 border border-[#DCE1E8] bg-white px-2 py-0.5 font-mono-tech text-[12px] sm:text-[10.5px] font-semibold uppercase tracking-wider text-[#0F2036]">
                               {project.code}
                             </span>
-                            <span className="truncate text-[11.5px] font-medium text-[#244976]">
+                            <span className="truncate text-[12px] sm:text-[11.5px] font-medium text-[#244976]">
                               {isRtl ? sectorLabel.ar : sectorLabel.en}
                             </span>
                           </div>
                           <div className="flex shrink-0 items-center gap-2">
                             {project.isGovernment && (
-                              <span className="border border-[#244976]/20 bg-[#EEF3F8] px-2 py-0.5 text-[10px] font-semibold text-[#244976]">
+                              <span className="border border-[#244976]/20 bg-[#EEF3F8] px-2 py-0.5 text-[12px] sm:text-[10px] font-semibold text-[#244976]">
                                 {isRtl ? "قطاع عام / مرافق" : "PUBLIC"}
                               </span>
                             )}
-                            <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#465466]">
+                            <span className="inline-flex items-center gap-1 text-[12px] sm:text-[11.5px] font-medium text-[#465466]">
                               <MapPin className="h-3.5 w-3.5 shrink-0 text-[#244976]" />
                               <span>
                                 {isRtl
@@ -593,7 +593,7 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
                             {project.workScopes.slice(0, 2).map((ws) => (
                               <span
                                 key={ws}
-                                className="border border-[#DCE1E8] bg-[#F7F8FA] px-2.5 py-0.5 text-[10.5px] font-medium text-[#0F2036]"
+                                className="border border-[#DCE1E8] bg-[#F7F8FA] px-2.5 py-0.5 text-[12px] sm:text-[10.5px] font-medium text-[#0F2036]"
                               >
                                 {isRtl
                                   ? WORK_SCOPE_LABELS[ws].ar
@@ -601,7 +601,7 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
                               </span>
                             ))}
                             {project.products[0] && (
-                              <span className="border border-[#DCE1E8]/80 bg-white px-2.5 py-0.5 font-mono-tech text-[10.5px] font-medium text-[#244976] line-clamp-1">
+                              <span className="border border-[#DCE1E8]/80 bg-white px-2.5 py-0.5 font-mono-tech text-[12px] sm:text-[10.5px] font-medium text-[#244976] line-clamp-1">
                                 {project.products.slice(0, 2).join(" · ")}
                               </span>
                             )}
@@ -610,7 +610,7 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
 
                         {/* Band 3 — Action & Status Footer */}
                         <div className="flex items-center justify-between gap-2 border-t border-[#DCE1E8]/70 px-5 py-2.5">
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#465466]">
+                          <span className="inline-flex items-center gap-1 text-[12px] sm:text-[11px] font-medium text-[#465466]">
                             {isCompleted ? (
                               <>
                                 <CheckCircle2 className="h-3 w-3 text-emerald-700" />
@@ -664,7 +664,7 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
               {/* Modal Sticky Header */}
               <div className="flex shrink-0 items-center justify-between border-b border-[#DCE1E8] bg-[#F7F8FA] px-6 py-4">
                 <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#465466]">
-                  <span className="border border-[#DCE1E8] bg-white px-2 py-0.5 font-mono-tech text-[10px] font-semibold text-[#0F2036]">
+                  <span className="border border-[#DCE1E8] bg-white px-2 py-0.5 font-mono-tech text-[12px] sm:text-[10px] font-semibold text-[#0F2036]">
                     {activeProject.code}
                   </span>
                   <span className="inline-flex items-center gap-1">
@@ -745,13 +745,13 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
                 {/* Architectural Case Details */}
                 <div className="p-6 sm:p-8">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="border border-[#DCE1E8] bg-[#F7F8FA] px-2.5 py-0.5 text-[11px] font-medium text-[#244976]">
+                    <span className="border border-[#DCE1E8] bg-[#F7F8FA] px-2.5 py-0.5 text-[12px] sm:text-[11px] font-medium text-[#244976]">
                       {isRtl
                         ? SECTOR_CATEGORY_LABELS[activeProject.sectorCategory].ar
                         : SECTOR_CATEGORY_LABELS[activeProject.sectorCategory].en}
                     </span>
                     {activeProject.completionState === "completed" && (
-                      <span className="inline-flex items-center gap-1 border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-900">
+                      <span className="inline-flex items-center gap-1 border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[12px] sm:text-[11px] font-medium text-emerald-900">
                         <CheckCircle2 className="h-3 w-3" />
                         <span>{isRtl ? "منجز" : "Completed"}</span>
                       </span>
@@ -775,7 +775,7 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
 
                   <dl className="mt-6 grid grid-cols-1 gap-px border border-[#DCE1E8] bg-[#DCE1E8] sm:grid-cols-2">
                     <div className="bg-white p-5">
-                      <dt className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                      <dt className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                         {copy.locationLabel}
                       </dt>
                       <dd className="mt-1.5 text-sm font-medium text-[#0F2036]">
@@ -786,7 +786,7 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
                     </div>
 
                     <div className="bg-white p-5">
-                      <dt className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                      <dt className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                         {copy.productsLabel}
                       </dt>
                       <dd className="mt-1.5 font-mono-tech text-sm font-semibold text-[#244976]">
@@ -800,7 +800,7 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
                           !activeProject.consultantEn ? "sm:col-span-2" : ""
                         }`}
                       >
-                        <dt className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                        <dt className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                           {isRtl ? "الجهة / المالك" : "CLIENT / AUTHORITY"}
                         </dt>
                         <dd className="mt-1.5 text-sm font-medium text-[#0F2036]">
@@ -817,7 +817,7 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
                           !activeProject.clientEn ? "sm:col-span-2" : ""
                         }`}
                       >
-                        <dt className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                        <dt className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                           {isRtl ? "الاستشاري / الجهة المشرفة" : "CONSULTANT / SUPERVISION"}
                         </dt>
                         <dd className="mt-1.5 text-sm font-medium text-[#0F2036]">
@@ -830,7 +830,7 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
                     )}
 
                     <div className="bg-white p-5 sm:col-span-2">
-                      <dt className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                      <dt className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                         {copy.applicationLabel}
                       </dt>
                       <dd className="mt-2.5 flex flex-wrap gap-2">
@@ -849,7 +849,7 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
                     </div>
 
                     <div className="bg-white p-5 sm:col-span-2">
-                      <dt className="font-mono-tech text-[11px] uppercase tracking-wider text-[#767E80]">
+                      <dt className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-wider text-[#767E80]">
                         {isRtl ? "القطاع الهندسي المنفذ" : "EXECUTING DIVISION"}
                       </dt>
                       <dd className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#0F2036]">

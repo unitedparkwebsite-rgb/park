@@ -92,7 +92,7 @@ export default async function AboutPage({
       <section className="border-b border-[#DCE1E8] bg-white py-14 sm:py-20">
         <div className="mx-auto grid max-w-[1360px] grid-cols-1 gap-12 px-6 lg:grid-cols-12 lg:px-10">
           <div className="lg:col-span-5">
-            <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.18em] text-[#244976]">
+            <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-[#244976]">
               {isRtl ? "تاريخ التأسيس والمسيرة" : "OUR HERITAGE & NETWORK"}
             </p>
             <h2 className="mt-3 text-2xl font-bold text-[#0F2036] sm:text-3xl">
@@ -103,7 +103,7 @@ export default async function AboutPage({
 
             {/* Verified Locations Card */}
             <div className="mt-6 border border-[#DCE1E8] bg-[#F7F8FA] p-6">
-              <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#244976]">
+              <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#244976]">
                 {isRtl ? "المقرات الرسمية وورش الصيانة:" : "OFFICES & CENTRAL WORKSHOPS:"}
               </p>
               <div className="mt-3 space-y-2.5 text-xs">
@@ -151,7 +151,7 @@ export default async function AboutPage({
 
             <div className="grid grid-cols-1 gap-6 border-t border-[#DCE1E8] pt-8 sm:grid-cols-2">
               <div className="border border-[#DCE1E8] bg-[#F7F8FA] p-6">
-                <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.16em] text-[#244976]">
+                <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.16em] text-[#244976]">
                   {isRtl ? "الرؤية المؤسسية" : "OUR VISION"}
                 </p>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#0F2036]">
@@ -159,7 +159,7 @@ export default async function AboutPage({
                 </p>
               </div>
               <div className="border border-[#DCE1E8] bg-[#F7F8FA] p-6">
-                <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.16em] text-[#244976]">
+                <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.16em] text-[#244976]">
                   {isRtl ? "الرسالة المؤسسية" : "OUR MISSION"}
                 </p>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#0F2036]">
@@ -215,7 +215,7 @@ export default async function AboutPage({
         <div className="mx-auto max-w-[1360px] px-6 lg:px-10">
           <div className="flex flex-col justify-between gap-4 border-b border-[#DCE1E8] pb-6 sm:flex-row sm:items-end">
             <div>
-              <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
+              <p className="font-mono-tech text-[12px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#244976]">
                 {isRtl ? "التكامل المؤسسي للمجموعة" : "INTEGRATED SECTORS"}
               </p>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#0F2036] sm:text-3xl">

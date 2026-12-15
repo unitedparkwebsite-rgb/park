@@ -101,7 +101,7 @@ export function RealEstateIntroduction({ locale }: Props) {
                       ? "تطوير الأصول التجارية والمنشآت الحضرية"
                       : "Commercial & Urban Asset Development"}
                   </span>
-                  <span className="font-mono-tech text-[11px] text-[#244976]">01</span>
+                  <span className="font-mono-tech text-[12px] sm:text-[11px] text-[#244976]">01</span>
                 </div>
               </div>
             </Reveal>
