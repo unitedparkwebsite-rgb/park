@@ -9,6 +9,7 @@ import { DashboardKpiGrid } from "@/components/admin/DashboardKpiGrid";
 import { SectorDonutChart } from "@/components/admin/SectorDonutChart";
 import { RecentRequestsTable } from "@/components/admin/RecentRequestsTable";
 import { DashboardBottomSections } from "@/components/admin/DashboardBottomSections";
+import { formatOverdueAlertTextAr } from "@/components/admin/admin-formatters";
 
 export const dynamic = "force-dynamic";
 
@@ -49,11 +50,7 @@ export default async function AdminDashboardPage() {
                   يحتاج انتباهك
                 </p>
                 <p className="text-xs text-amber-900 mt-0.5">
-                  يوجد{" "}
-                  <strong className="font-mono tabular-nums">
-                    {insights.overdueNewCount}
-                  </strong>{" "}
-                  طلبات جديدة لم تُعالج منذ أكثر من 24 ساعة.
+                  {formatOverdueAlertTextAr(insights.overdueNewCount)}
                 </p>
               </div>
             </div>
@@ -74,11 +71,17 @@ export default async function AdminDashboardPage() {
         {/* Sector Donut + Recent Requests Table */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <SectorDonutChart stats={stats} fetchedAt={insights.fetchedAt} />
-          <RecentRequestsTable requests={stats.recentRequests} />
+          <RecentRequestsTable
+            requests={stats.recentRequests}
+            referenceNow={insights.fetchedAt}
+          />
         </div>
 
         {/* Quick Actions + Recent Activity Timeline */}
-        <DashboardBottomSections recentActivity={insights.recentActivity} />
+        <DashboardBottomSections
+          recentActivity={insights.recentActivity}
+          referenceNow={insights.fetchedAt}
+        />
       </div>
     </div>
   );

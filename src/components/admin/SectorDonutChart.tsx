@@ -5,6 +5,7 @@ import type { DashboardStats } from "@/lib/supabase/admin-queries";
 import {
   formatGregorianDateAr,
   formatRelativeTimeAr,
+  formatRequestsCountAr,
 } from "@/components/admin/admin-formatters";
 
 export function SectorDonutChart({
@@ -63,7 +64,11 @@ export function SectorDonutChart({
     };
   });
 
-  const relativeUpdated = formatRelativeTimeAr(fetchedAt);
+  const fetchedAtMs = new Date(fetchedAt).getTime();
+  const relativeUpdated = formatRelativeTimeAr(
+    fetchedAt,
+    Number.isNaN(fetchedAtMs) ? Date.now() : fetchedAtMs
+  );
   const fullUpdatedTitle = formatGregorianDateAr(fetchedAt, {
     includeTime: true,
   });
@@ -85,7 +90,11 @@ export function SectorDonutChart({
               viewBox="0 0 180 180"
               className="h-full w-full -rotate-90"
               role="img"
-              aria-label={`توزيع الطلبات: إجمالي ${total} طلبات`}
+              aria-label={
+                total === 0
+                  ? "توزيع الطلبات: لا توجد طلبات"
+                  : `توزيع الطلبات: إجمالي ${formatRequestsCountAr(total)}`
+              }
             >
               <circle
                 cx="90"
@@ -158,7 +167,7 @@ export function SectorDonutChart({
                       isZero ? "text-slate-400" : "text-slate-600"
                     }`}
                   >
-                    {sector.count} طلب
+                    {formatRequestsCountAr(sector.count)}
                   </span>
                   <span
                     className={`inline-block min-w-[40px] text-end text-xs font-bold font-mono tabular-nums ${

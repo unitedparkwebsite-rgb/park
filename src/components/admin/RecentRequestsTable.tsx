@@ -23,10 +23,14 @@ interface RecentRequestRow {
 
 export function RecentRequestsTable({
   requests,
+  referenceNow,
 }: {
   requests: RecentRequestRow[];
+  referenceNow: string;
 }) {
   const router = useRouter();
+  const parsedRefMs = new Date(referenceNow).getTime();
+  const referenceNowMs = Number.isNaN(parsedRefMs) ? Date.now() : parsedRefMs;
 
   const handleRowClick = (
     e: React.MouseEvent<HTMLElement>,
@@ -45,7 +49,7 @@ export function RecentRequestsTable({
             أحدث الطلبات المستلمة
           </h2>
           <p className="text-xs text-slate-600 mt-0.5">
-            آخر 5 طلبات مسجلة في النظام
+            أحدث الطلبات المسجلة في النظام
           </p>
         </div>
         <Link
@@ -98,7 +102,10 @@ export function RecentRequestsTable({
                     badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
                     dotClass: "bg-slate-500",
                   };
-                  const relativeTime = formatRelativeTimeAr(req.created_at);
+                  const relativeTime = formatRelativeTimeAr(
+                    req.created_at,
+                    referenceNowMs
+                  );
                   const fullDate = formatGregorianDateAr(req.created_at, {
                     includeTime: true,
                   });

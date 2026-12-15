@@ -1,7 +1,9 @@
 import { Calendar } from "lucide-react";
 import { AdminUser } from "@/lib/supabase/admin-auth";
 import {
+  formatGreetingHeading,
   formatGregorianDateAr,
+  formatNewRequestsCountAr,
   getRiyadhGreeting,
 } from "@/components/admin/admin-formatters";
 
@@ -24,13 +26,11 @@ export function AdminHeader({
   const greeting = getRiyadhGreeting();
 
   const resolvedTitle = greetingMode
-    ? `${greeting}، ${admin.full_name || "مدير النظام"}`
+    ? formatGreetingHeading(greeting, admin.full_name)
     : title;
 
   const resolvedSubtitle = greetingMode
-    ? newRequestsCount > 0
-      ? `لديك ${newRequestsCount} طلبات جديدة بانتظار المعالجة`
-      : "لا توجد طلبات معلّقة، كل شيء تحت السيطرة"
+    ? formatNewRequestsCountAr(newRequestsCount)
     : subtitle;
 
   return (

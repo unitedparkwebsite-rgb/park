@@ -69,10 +69,45 @@ export function formatRelativeTimeAr(
   }
 
   const diffMonths = Math.floor(diffDays / 30);
-  if (diffMonths === 1) return "قبل شهر";
-  if (diffMonths === 2) return "قبل شهرين";
-  if (diffMonths <= 10) return `قبل ${diffMonths} أشهر`;
-  return `قبل ${diffMonths} شهرًا`;
+  if (diffMonths < 12) {
+    if (diffMonths === 1) return "قبل شهر";
+    if (diffMonths === 2) return "قبل شهرين";
+    if (diffMonths <= 10) return `قبل ${diffMonths} أشهر`;
+    return `قبل ${diffMonths} شهرًا`;
+  }
+
+  const diffYears = Math.floor(diffDays / 365);
+  if (diffYears <= 1) return "قبل سنة";
+  if (diffYears === 2) return "قبل سنتين";
+  if (diffYears <= 10) return `قبل ${diffYears} سنوات`;
+  return `قبل ${diffYears} سنة`;
+}
+
+export function formatRequestsCountAr(count: number): string {
+  const n = Math.max(0, Math.floor(count));
+  if (n === 0) return "لا توجد طلبات";
+  if (n === 1) return "طلب واحد";
+  if (n === 2) return "طلبان";
+  if (n <= 10) return `${n} طلبات`;
+  return `${n} طلبًا`;
+}
+
+export function formatNewRequestsCountAr(count: number): string {
+  const n = Math.max(0, Math.floor(count));
+  if (n === 0) return "لا توجد طلبات معلّقة، كل شيء تحت السيطرة";
+  if (n === 1) return "لديك طلب واحد جديد بانتظار المعالجة";
+  if (n === 2) return "لديك طلبان جديدان بانتظار المعالجة";
+  if (n <= 10) return `لديك ${n} طلبات جديدة بانتظار المعالجة`;
+  return `لديك ${n} طلبًا جديدًا بانتظار المعالجة`;
+}
+
+export function formatOverdueAlertTextAr(count: number): string {
+  const n = Math.max(0, Math.floor(count));
+  if (n === 0) return "";
+  if (n === 1) return "يوجد طلب واحد جديد لم يُعالج منذ أكثر من 24 ساعة.";
+  if (n === 2) return "يوجد طلبان جديدان لم يُعالجا منذ أكثر من 24 ساعة.";
+  if (n <= 10) return `يوجد ${n} طلبات جديدة لم تُعالج منذ أكثر من 24 ساعة.`;
+  return `يوجد ${n} طلبًا جديدًا لم يُعالج منذ أكثر من 24 ساعة.`;
 }
 
 export function getRiyadhGreeting(now: Date = new Date()): string {
@@ -83,6 +118,20 @@ export function getRiyadhGreeting(now: Date = new Date()): string {
   }).format(now);
   const hour = Number.parseInt(hourStr, 10);
   return Number.isFinite(hour) && hour < 12 ? "صباح الخير" : "مساء الخير";
+}
+
+export function formatGreetingHeading(
+  greeting: string,
+  fullName?: string | null
+): string {
+  const cleaned = (fullName ?? "").trim();
+  if (!cleaned) return greeting;
+  if (/[—–\-,،|/]/.test(cleaned)) return greeting;
+
+  const words = cleaned.split(/\s+/).filter(Boolean);
+  if (words.length === 0 || words.length > 2) return greeting;
+
+  return `${greeting}، ${words[0]}`;
 }
 
 export function getCustomerInitial(name: string): string {

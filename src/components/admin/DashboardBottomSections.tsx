@@ -17,9 +17,12 @@ import {
 
 export function DashboardBottomSections({
   recentActivity,
+  referenceNow,
 }: {
   recentActivity: ActivityEvent[];
+  referenceNow: string;
 }) {
+  const referenceNowMs = new Date(referenceNow).getTime();
   const quickActions = [
     {
       href: "/admin/requests?status=new",
@@ -141,7 +144,10 @@ export function DashboardBottomSections({
               const prevStatus = event.previousStatus
                 ? STATUS_META[event.previousStatus]
                 : null;
-              const relative = formatRelativeTimeAr(event.timestamp);
+              const relative = formatRelativeTimeAr(
+                event.timestamp,
+                Number.isNaN(referenceNowMs) ? Date.now() : referenceNowMs
+              );
               const fullDate = formatGregorianDateAr(event.timestamp, {
                 includeTime: true,
               });

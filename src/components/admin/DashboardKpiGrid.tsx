@@ -16,6 +16,7 @@ import type {
   DashboardInsights,
   WeekDelta,
 } from "@/lib/supabase/admin-dashboard-insights";
+import { formatRequestsCountAr } from "@/components/admin/admin-formatters";
 
 function CountUpNumber({
   value,
@@ -271,7 +272,7 @@ export function DashboardKpiGrid({
             {card.href ? (
               <Link
                 href={card.href}
-                aria-label={`${card.title}: ${card.value} — عرض الطلبات الجديدة`}
+                aria-label={`${card.title}: ${formatRequestsCountAr(card.value)} — عرض الطلبات الجديدة`}
                 className={`block h-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244976] ${baseCardClass}`}
               >
                 <div
