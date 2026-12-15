@@ -458,6 +458,7 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
                             alt={primaryName}
                             width={240}
                             height={96}
+                            sizes="240px"
                             className={getLogoImgClass(client.id)}
                           />
                         ) : (
@@ -563,6 +564,7 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
                             alt={primaryName}
                             width={220}
                             height={96}
+                            sizes="220px"
                             className={getLogoImgClass(partner.id)}
                           />
                         ) : (
@@ -653,6 +655,7 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
                             alt={primaryName}
                             width={220}
                             height={96}
+                            sizes="220px"
                             className={getLogoImgClass(cons.id)}
                           />
                         ) : (
@@ -756,6 +759,7 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
                             alt={primaryName}
                             width={220}
                             height={96}
+                            sizes="220px"
                             className={getLogoImgClass(contractor.id)}
                           />
                         ) : (
@@ -849,6 +853,7 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
                             alt={primaryName}
                             width={240}
                             height={96}
+                            sizes="240px"
                             className={getLogoImgClass(gov.id)}
                           />
                         ) : (

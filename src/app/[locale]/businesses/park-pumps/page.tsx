@@ -514,6 +514,7 @@ export default async function ParkPumpsPage({
                             alt={isRtl ? prod.nameAr : prod.nameEn}
                             width={300}
                             height={220}
+                            sizes="300px"
                             className="max-h-40 w-auto object-contain transition-transform duration-300"
                           />
                           <span className="absolute end-2 top-2 rounded-xs border border-slate-200/80 bg-white/90 px-2 py-0.5 font-mono-tech text-[12px] sm:text-[10px] font-bold text-[#244976]">

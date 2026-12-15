@@ -482,6 +482,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
                           alt={isRtl ? client.nameAr : client.nameEn}
                           width={220}
                           height={80}
+                          sizes="220px"
                           className="max-h-16 max-w-[85%] w-auto object-contain transition-all duration-300"
                         />
                       ) : (
@@ -549,6 +550,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
                           alt={partner.name}
                           width={180}
                           height={70}
+                          sizes="180px"
                           className="max-h-11 w-auto max-w-[90%] object-contain transition-opacity duration-300"
                         />
                       </div>

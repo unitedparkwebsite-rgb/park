@@ -144,6 +144,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             alt="United Park Group — شركة بارك المتحدة"
             width={1084}
             height={704}
+            sizes="(min-width: 640px) 72px, 62px"
             priority
             className="h-10 w-auto object-contain sm:h-[46px]"
           />

@@ -21,6 +21,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               alt="United Park Group — شركة بارك المتحدة"
               width={1084}
               height={704}
+              sizes="86px"
               className="h-14 w-auto object-contain"
             />
             <div className="hidden h-10 w-px bg-[#DCE1E8] sm:block" />
