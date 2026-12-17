@@ -11,6 +11,7 @@ import { ContractingProjectsShowcase } from "@/components/sectors/contracting/Co
 import { ContractingCtaBanner } from "@/components/sectors/contracting/ContractingCtaBanner";
 import { GROUP_SECTORS } from "@/data/company";
 import { isValidLocale, type Locale } from "@/lib/i18n";
+import { getMergedProjects } from "@/lib/supabase/projects";
 
 export async function generateMetadata({
   params,
@@ -40,6 +41,7 @@ export default async function ParkContractingPage({
   const isRtl = currentLocale === "ar";
   const Arrow = isRtl ? ArrowLeft : ArrowRight;
   const sector = GROUP_SECTORS.find((s) => s.id === "park-contracting")!;
+  const mergedProjects = await getMergedProjects();
 
   return (
     <>
@@ -133,7 +135,7 @@ export default async function ParkContractingPage({
       <ContractingQualitySafety locale={currentLocale} />
 
       {/* 6. SECTION FOUR: SELECTED PROJECTS SHOWCASE (سجل الأعمال الكهروميكانيكية المعتمدة) */}
-      <ContractingProjectsShowcase locale={currentLocale} />
+      <ContractingProjectsShowcase locale={currentLocale} projects={mergedProjects} />
 
       {/* 7. SECTION FIVE: CORPORATE CONTRACTING CTA BANNER (ابدأ مشروعك معنا) */}
       <ContractingCtaBanner locale={currentLocale} />

@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { isValidLocale } from "@/lib/i18n";
 import { hasPublishedArticlesForLocale } from "@/lib/supabase/articles";
+import { getMergedProjects } from "@/lib/supabase/projects";
 import { getPublicSiteContent } from "@/lib/supabase/site-content";
 
 export function generateStaticParams() {
@@ -47,10 +48,12 @@ export default async function LocaleLayout({
     notFound();
   }
   const dir = locale === "ar" ? "rtl" : "ltr";
-  const [{ contact, socialLinks }, showArticlesNav] = await Promise.all([
-    getPublicSiteContent(),
-    hasPublishedArticlesForLocale(locale),
-  ]);
+  const [{ contact, socialLinks }, showArticlesNav, mergedProjects] =
+    await Promise.all([
+      getPublicSiteContent(),
+      hasPublishedArticlesForLocale(locale),
+      getMergedProjects(),
+    ]);
 
   return (
     <div dir={dir} lang={locale} className="flex min-h-dvh flex-col">
@@ -67,6 +70,7 @@ export default async function LocaleLayout({
           contact={contact}
           socialLinks={socialLinks}
           showArticlesNav={showArticlesNav}
+          projectsCount={mergedProjects.length}
         />
       </MotionProvider>
     </div>

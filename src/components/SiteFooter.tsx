@@ -33,11 +33,13 @@ export function SiteFooter({
   contact = FALLBACK_FOOTER_CONTACT,
   socialLinks = OFFICIAL_SOCIAL_ACCOUNTS,
   showArticlesNav = false,
+  projectsCount = PROJECTS.length,
 }: {
   locale: Locale;
   contact?: SiteContactContent;
   socialLinks?: readonly SocialAccountLink[];
   showArticlesNav?: boolean;
+  projectsCount?: number;
 }) {
   const isRtl = locale === "ar";
   const ArrowIcon = isRtl ? ArrowUpLeft : ArrowUpRight;
@@ -95,8 +97,8 @@ export function SiteFooter({
               <li>
                 <Link href={`/${locale}/projects`} className="inline-flex min-h-[44px] items-center hover:text-white lg:min-h-0">
                   {isRtl
-                    ? `سجل المشاريع (${PROJECTS.length} سجلاً)`
-                    : `Our Projects (${PROJECTS.length} Records)`}
+                    ? `سجل المشاريع (${projectsCount} سجلاً)`
+                    : `Our Projects (${projectsCount} Records)`}
                 </Link>
               </li>
               <li>

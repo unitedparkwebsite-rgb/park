@@ -87,3 +87,15 @@ export const UI_COPY = {
     videoSlotHint: "المملكة العربية السعودية · التميز الهندسي",
   },
 } as const;
+
+export function formatViewProjectsLabel(locale: Locale, count: number): string {
+  return locale === "ar"
+    ? `استعراض سجل المشاريع (${count} سجلاً)`
+    : `Explore Project Registry (${count} Records)`;
+}
+
+export function formatProjectsSubtitle(locale: Locale, count: number): string {
+  return locale === "ar"
+    ? `قاعدة بيانات السجل الهندسي للمجموعة وتضم ${count} سجلاً موثقاً للمشاريع وحزم الأعمال المنفذة في مختلف مناطق المملكة، من المطارات الدولية والمدن الطبية والجامعية والمشاريع الحكومية والعسكرية، إلى محطات الضخ والمنشآت الصناعية والتجارية الكبرى.`
+    : `A unified engineering registry comprising ${count} documented project and work-package records across Saudi Arabia—spanning water infrastructure, electromechanical contracting, government & defense complexes, healthcare, education, and commercial landmarks.`;
+}

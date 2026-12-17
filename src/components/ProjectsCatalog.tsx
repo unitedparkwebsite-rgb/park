@@ -19,7 +19,6 @@ import {
 import {
   APPLICATION_LABELS,
   CITY_LABELS,
-  PROJECTS,
   SECTOR_CATEGORY_LABELS,
   WORK_SCOPE_LABELS,
   hasRichCaseStudy,
@@ -30,8 +29,15 @@ import {
   type WorkScopeCategory,
 } from "@/data/projects";
 import { UI_COPY, type Locale } from "@/lib/i18n";
+import { resolveProjectImageSrc } from "@/lib/validations/projects-cms";
 
-export function ProjectsCatalog({ locale }: { locale: Locale }) {
+export function ProjectsCatalog({
+  locale,
+  projects,
+}: {
+  locale: Locale;
+  projects: ProjectRecord[];
+}) {
   const isRtl = locale === "ar";
   const copy = UI_COPY[locale];
   const Arrow = isRtl ? ArrowLeft : ArrowRight;
@@ -55,39 +61,39 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
   );
   const [modalPhotoIndex, setModalPhotoIndex] = useState(0);
 
-  // Only list filter options that actually match at least 1 project in PROJECTS
+  // Only list filter options that actually match at least 1 project in projects
   const cityKeys = useMemo(
     () =>
       (Object.keys(CITY_LABELS) as CityKey[]).filter((ck) =>
-        PROJECTS.some((p) => p.cityKey === ck)
+        projects.some((p) => p.cityKey === ck)
       ),
-    []
+    [projects]
   );
   const sectorKeys = useMemo(
     () =>
       (Object.keys(SECTOR_CATEGORY_LABELS) as ProjectSectorCategory[]).filter(
-        (sk) => PROJECTS.some((p) => p.sectorCategory === sk)
+        (sk) => projects.some((p) => p.sectorCategory === sk)
       ),
-    []
+    [projects]
   );
   const scopeKeys = useMemo(
     () =>
       (Object.keys(WORK_SCOPE_LABELS) as WorkScopeCategory[]).filter((wk) =>
-        PROJECTS.some((p) => p.workScopes.includes(wk))
+        projects.some((p) => p.workScopes.includes(wk))
       ),
-    []
+    [projects]
   );
   const appKeys = useMemo(
     () =>
       (Object.keys(APPLICATION_LABELS) as ApplicationCategory[]).filter((ak) =>
-        PROJECTS.some((p) => p.applicationCategories.includes(ak))
+        projects.some((p) => p.applicationCategories.includes(ak))
       ),
-    []
+    [projects]
   );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return PROJECTS.filter((p) => {
+    return projects.filter((p) => {
       if (selectedCity !== "all" && p.cityKey !== selectedCity) return false;
       if (selectedSector !== "all" && p.sectorCategory !== selectedSector) {
         return false;
@@ -125,6 +131,7 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
       return haystack.includes(q);
     });
   }, [
+    projects,
     query,
     selectedCity,
     selectedSector,
@@ -182,12 +189,12 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
   }, [handleKeyDown]);
 
   const govCount = useMemo(
-    () => PROJECTS.filter((p) => p.isGovernment).length,
-    []
+    () => projects.filter((p) => p.isGovernment).length,
+    [projects]
   );
   const photoCount = useMemo(
-    () => PROJECTS.filter((p) => p.hasPhoto).length,
-    []
+    () => projects.filter((p) => p.hasPhoto).length,
+    [projects]
   );
 
   return (
@@ -348,7 +355,7 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
 
           <div className="flex flex-wrap items-center gap-4 text-xs">
             <span className="font-medium text-[#465466]">
-              {copy.showingCount(filtered.length, PROJECTS.length)}
+              {copy.showingCount(filtered.length, projects.length)}
             </span>
             {photographedFiltered.length > 6 && compactFiltered.length > 0 && (
               <a
@@ -394,6 +401,7 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
               {photographedFiltered.map((project, idx) => {
                 const isCompleted = project.completionState === "completed";
                 const richCaseStudy = hasRichCaseStudy(project);
+                const cardImgResolved = resolveProjectImageSrc(project.image);
 
                 return (
                   <article
@@ -406,14 +414,17 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
                       className="flex h-full flex-col text-start focus:outline-none focus-visible:ring-2 focus-visible:ring-[#244976]"
                     >
                       <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#EFF2F5]">
-                        <Image
-                          src={project.image}
-                          alt={isRtl ? project.nameAr : project.nameEn}
-                          fill
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                          priority={idx < 3}
-                        />
+                        {cardImgResolved && (
+                          <Image
+                            src={cardImgResolved.src}
+                            alt={isRtl ? project.nameAr : project.nameEn}
+                            fill
+                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                            priority={idx < 3}
+                            {...(cardImgResolved.unoptimized ? { unoptimized: true } : {})}
+                          />
+                        )}
                         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0F2036]/75 to-transparent" />
                         <div className="absolute top-3 flex items-center gap-2 start-3">
                           <span className="border border-white/25 bg-[#0F2036]/85 px-2.5 py-0.5 font-mono-tech text-[12px] sm:text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-xs">
@@ -692,32 +703,29 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
                 {activeProject.hasPhoto && activeProject.images.length > 0 && (
                   <div className="border-b border-[#DCE1E8] bg-[#EFF2F5]">
                     <div className="relative aspect-[16/10] w-full">
-                      <Image
-                        src={
-                          (
-                            activeProject.images[modalPhotoIndex] ??
-                            activeProject.images[0]
-                          ).src
-                        }
-                        alt={
-                          isRtl
-                            ? (
-                                activeProject.images[modalPhotoIndex] ??
-                                activeProject.images[0]
-                              ).altAr
-                            : (
-                                activeProject.images[modalPhotoIndex] ??
-                                activeProject.images[0]
-                              ).altEn
-                        }
-                        fill
-                        sizes="(max-width: 768px) 100vw, 768px"
-                        className="object-cover"
-                      />
+                      {(() => {
+                        const activeAsset =
+                          activeProject.images[modalPhotoIndex] ??
+                          activeProject.images[0];
+                        const resolved = resolveProjectImageSrc(activeAsset?.src);
+                        if (!resolved) return null;
+                        return (
+                          <Image
+                            src={resolved.src}
+                            alt={isRtl ? activeAsset.altAr : activeAsset.altEn}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 768px"
+                            className="object-cover"
+                            {...(resolved.unoptimized ? { unoptimized: true } : {})}
+                          />
+                        );
+                      })()}
                     </div>
                     {activeProject.images.length > 1 && (
                       <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain border-t border-[#DCE1E8] bg-white p-3">
-                        {activeProject.images.map((img, i) => (
+                        {activeProject.images.map((img, i) => {
+                          const thumbResolved = resolveProjectImageSrc(img.src);
+                          return (
                           <button
                             key={img.src}
                             type="button"
@@ -728,15 +736,18 @@ export function ProjectsCatalog({ locale }: { locale: Locale }) {
                                 : "border-transparent opacity-70 hover:opacity-100"
                             }`}
                           >
-                            <Image
-                              src={img.src}
-                              alt={isRtl ? img.altAr : img.altEn}
-                              fill
-                              sizes="80px"
-                              className="object-cover"
-                            />
+                            {thumbResolved && (
+                              <Image
+                                src={thumbResolved.src}
+                                alt={isRtl ? img.altAr : img.altEn}
+                                fill
+                                sizes="80px"
+                                className="object-cover"
+                                {...(thumbResolved.unoptimized ? { unoptimized: true } : {})}
+                              />
+                            )}
                           </button>
-                        ))}
+                        );})}
                       </div>
                     )}
                   </div>

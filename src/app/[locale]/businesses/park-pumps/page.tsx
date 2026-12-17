@@ -22,8 +22,10 @@ import {
   PUMPS_DELIVERY_TIERS,
   WARRANTY_GOVERNANCE,
 } from "@/data/company";
-import { PROJECTS, SECTOR_CATEGORY_LABELS } from "@/data/projects";
+import { SECTOR_CATEGORY_LABELS } from "@/data/projects";
 import { isValidLocale } from "@/lib/i18n";
+import { getMergedProjects } from "@/lib/supabase/projects";
+import { resolveProjectImageSrc } from "@/lib/validations/projects-cms";
 
 export async function generateMetadata({
   params,
@@ -52,7 +54,8 @@ export default async function ParkPumpsPage({
   const isRtl = locale === "ar";
   const Arrow = isRtl ? ArrowLeft : ArrowRight;
   const sector = GROUP_SECTORS.find((s) => s.id === "park-pumps")!;
-  const pumpsProjectsCount = PROJECTS.filter((p) =>
+  const mergedProjects = await getMergedProjects();
+  const pumpsProjectsCount = mergedProjects.filter((p) =>
     p.divisions.includes("park-pumps")
   ).length;
   const featuredPumpCodes = [
@@ -64,7 +67,7 @@ export default async function ParkPumpsPage({
     "PRJ-32",
   ];
   const featuredPumpProjects = featuredPumpCodes
-    .map((c) => PROJECTS.find((p) => p.code === c))
+    .map((c) => mergedProjects.find((p) => p.code === c))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   const productPortfolios = [
@@ -585,6 +588,7 @@ export default async function ParkPumpsPage({
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {featuredPumpProjects.map((project) => {
               const sec = SECTOR_CATEGORY_LABELS[project.sectorCategory];
+              const projImg = resolveProjectImageSrc(project.image);
               return (
                 <Link
                   key={project.id}
@@ -593,13 +597,16 @@ export default async function ParkPumpsPage({
                 >
                   <div>
                     <div className="relative aspect-16/10 w-full overflow-hidden bg-[#EFF2F5]">
-                      <Image
-                        src={project.image}
-                        alt={isRtl ? project.nameAr : project.nameEn}
-                        fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
+                      {projImg && (
+                        <Image
+                          src={projImg.src}
+                          alt={isRtl ? project.nameAr : project.nameEn}
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
+                          {...(projImg.unoptimized ? { unoptimized: true } : {})}
+                        />
+                      )}
                       <span className="absolute top-3 start-3 border border-white/25 bg-[#0F2036]/85 px-2 py-0.5 font-mono-tech text-[12px] sm:text-[10px] font-semibold text-white">
                         {project.code}
                       </span>
