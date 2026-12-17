@@ -7,7 +7,6 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { HeroBackgroundMedia } from "@/components/HeroBackgroundMedia";
 import { HERO_VIDEO_CONFIG } from "@/config/media";
 import { UI_COPY, type Locale } from "@/lib/i18n";
-import { PROJECTS } from "@/data/projects";
 import { PARTNERS } from "@/data/company";
 
 /**
@@ -16,7 +15,13 @@ import { PARTNERS } from "@/data/company";
  * - Asymmetrical text scrim gradient tailored for Arabic (RTL) & English (LTR)
  * - Seamless loop with instant poster fallback on slow/stalled streams or reduced motion
  */
-export function HeroVideoStage({ locale }: { locale: Locale }) {
+export function HeroVideoStage({
+  locale,
+  projectsCount = 90,
+}: {
+  locale: Locale;
+  projectsCount?: number;
+}) {
   const isRtl = locale === "ar";
   const copy = UI_COPY[locale];
   const Arrow = isRtl ? ArrowLeft : ArrowRight;
@@ -160,7 +165,7 @@ export function HeroVideoStage({ locale }: { locale: Locale }) {
               {isRtl ? "سجل المشاريع" : "PROJECT REGISTRY"}
             </p>
             <p className="mt-0.5 text-[13px] font-semibold text-white sm:text-[15px]">
-              {isRtl ? `${PROJECTS.length} سجلاً هندسياً بالمملكة` : `${PROJECTS.length} Project Records in KSA`}
+              {isRtl ? `${projectsCount} سجلاً هندسياً بالمملكة` : `${projectsCount} Project Records in KSA`}
             </p>
           </div>
           <div className="border-t border-white/12 px-5 py-2.5 sm:border-t-0 sm:px-6 sm:py-3 lg:px-10">

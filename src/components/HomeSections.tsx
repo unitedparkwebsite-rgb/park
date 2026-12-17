@@ -9,8 +9,13 @@ import {
   GROUP_SECTORS,
   PARTNERS,
 } from "@/data/company";
-import { PROJECTS } from "@/data/projects";
-import { UI_COPY, type Locale } from "@/lib/i18n";
+import { PROJECTS, type ProjectRecord } from "@/data/projects";
+import {
+  UI_COPY,
+  formatViewProjectsLabel,
+  type Locale,
+} from "@/lib/i18n";
+import { resolveProjectImageSrc } from "@/lib/validations/projects-cms";
 import {
   Reveal,
   StaggerContainer,
@@ -22,14 +27,24 @@ import {
   SectorInteractiveCard,
 } from "@/components/SectorCardVisual";
 
-export function HomeSections({ locale }: { locale: Locale }) {
+export function HomeSections({
+  locale,
+  projects = PROJECTS,
+}: {
+  locale: Locale;
+  projects?: ProjectRecord[];
+}) {
   const isRtl = locale === "ar";
   const copy = UI_COPY[locale];
   const Arrow = isRtl ? ArrowLeft : ArrowRight;
 
-  const featuredProjects = PROJECTS.filter((p) => p.featured);
+  const featuredProjects = projects.filter((p) => p.featured);
   const leadProject = featuredProjects[0];
   const secondaryProjects = featuredProjects.slice(1, 7);
+  const viewProjectsText = formatViewProjectsLabel(locale, projects.length);
+  const leadImgResolved = leadProject
+    ? resolveProjectImageSrc(leadProject.image)
+    : null;
 
   return (
     <>
@@ -300,7 +315,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
                 href={`/${locale}/projects`}
                 className="group inline-flex h-11 shrink-0 items-center gap-2 bg-[#244976] px-5 text-sm font-semibold text-white transition-all hover:bg-[#1B385C] hover:shadow-sm"
               >
-                <span>{copy.viewProjects}</span>
+                <span>{viewProjectsText}</span>
                 <Arrow className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
               </Link>
             </div>
@@ -314,13 +329,16 @@ export function HomeSections({ locale }: { locale: Locale }) {
                 className="group mt-8 grid grid-cols-1 border border-[#DCE1E8] bg-[#F7F8FA] transition-all duration-300 hover:border-[#244976] hover:shadow-[0_12px_32px_rgba(15,32,54,0.06)] lg:grid-cols-12"
               >
                 <div className="relative aspect-[16/10] overflow-hidden bg-[#EFF2F5] lg:col-span-7 lg:aspect-auto lg:min-h-[360px]">
-                  <Image
-                    src={leadProject.image}
-                    alt={isRtl ? leadProject.nameAr : leadProject.nameEn}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 58vw"
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
-                  />
+                  {leadImgResolved && (
+                    <Image
+                      src={leadImgResolved.src}
+                      alt={isRtl ? leadProject.nameAr : leadProject.nameEn}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 58vw"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+                      {...(leadImgResolved.unoptimized ? { unoptimized: true } : {})}
+                    />
+                  )}
                   <span className="font-mono-tech absolute start-4 top-4 bg-[#0F2036]/85 px-3 py-1 text-xs font-medium text-white backdrop-blur-xs">
                     {isRtl ? "مشروع استراتيجي رئيسي" : "FLAGSHIP INSTALLATION"}
                   </span>
@@ -387,20 +405,25 @@ export function HomeSections({ locale }: { locale: Locale }) {
             staggerDelay={0.05}
             className="mt-6 grid grid-cols-1 gap-px border border-[#DCE1E8] bg-[#DCE1E8] md:grid-cols-2 lg:grid-cols-3"
           >
-            {secondaryProjects.map((proj) => (
+            {secondaryProjects.map((proj) => {
+              const secImgResolved = resolveProjectImageSrc(proj.image);
+              return (
               <StaggerItem key={proj.code} className="h-full">
                 <Link
                   href={`/${locale}/projects`}
                   className="group flex h-full flex-col bg-white transition-all duration-300 hover:bg-[#F9FAFC]"
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-[#EFF2F5]">
-                    <Image
-                      src={proj.image}
-                      alt={isRtl ? proj.nameAr : proj.nameEn}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                    />
+                    {secImgResolved && (
+                      <Image
+                        src={secImgResolved.src}
+                        alt={isRtl ? proj.nameAr : proj.nameEn}
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                        {...(secImgResolved.unoptimized ? { unoptimized: true } : {})}
+                      />
+                    )}
                     <span className="font-mono-tech absolute end-3 top-3 bg-[#0F2036]/80 px-2 py-0.5 text-[12px] sm:text-[11px] font-semibold text-white">
                       {proj.code}
                     </span>
@@ -423,7 +446,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
                   </div>
                 </Link>
               </StaggerItem>
-            ))}
+            );})}
           </StaggerContainer>
 
           <div className="mt-8 flex justify-center">

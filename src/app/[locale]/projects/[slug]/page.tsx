@@ -21,6 +21,11 @@ import {
   hasRichCaseStudy,
 } from "@/data/projects";
 import { UI_COPY, isValidLocale, type Locale } from "@/lib/i18n";
+import { getMergedProjects } from "@/lib/supabase/projects";
+import { resolveProjectImageSrc } from "@/lib/validations/projects-cms";
+
+export const dynamicParams = true;
+export const revalidate = 300;
 
 export function generateStaticParams() {
   const locales: Locale[] = ["ar", "en"];
@@ -39,9 +44,13 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const project = PROJECTS.find((p) => p.slug === slug);
+  const projects = await getMergedProjects();
+  const project = projects.find((p) => p.slug === slug);
   if (!project) {
-    return { title: "Project Not Found | United Park Group" };
+    return {
+      title: "Project Not Found | United Park Group",
+      robots: { index: false, follow: false },
+    };
   }
   const isRtl = locale === "ar";
   return {
@@ -59,7 +68,8 @@ export default async function ProjectDetailPage({
 }) {
   const { locale, slug } = await params;
   if (!isValidLocale(locale)) notFound();
-  const project = PROJECTS.find((p) => p.slug === slug);
+  const projects = await getMergedProjects();
+  const project = projects.find((p) => p.slug === slug);
   if (!project) notFound();
 
   const isRtl = locale === "ar";
@@ -90,7 +100,7 @@ export default async function ProjectDetailPage({
     ])
   );
 
-  const relatedProjects = PROJECTS.filter(
+  const relatedProjects = projects.filter(
     (p) => p.id !== project.id && p.sectorCategory === project.sectorCategory
   ).slice(0, 3);
 
@@ -155,23 +165,28 @@ export default async function ProjectDetailPage({
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    {project.images.map((img, i) => (
-                      <div
-                        key={img.src}
-                        className={`relative overflow-hidden border border-[#DCE1E8] bg-[#EFF2F5] ${
-                          i === 0 ? "aspect-[16/10] sm:col-span-2" : "aspect-[16/10]"
-                        }`}
-                      >
-                        <Image
-                          src={img.src}
-                          alt={isRtl ? img.altAr : img.altEn}
-                          fill
-                          sizes="(max-width: 768px) 100vw, 840px"
-                          className="object-cover"
-                          priority={i === 0}
-                        />
-                      </div>
-                    ))}
+                    {project.images.map((img, i) => {
+                      const imgResolved = resolveProjectImageSrc(img.src);
+                      if (!imgResolved) return null;
+                      return (
+                        <div
+                          key={img.src}
+                          className={`relative overflow-hidden border border-[#DCE1E8] bg-[#EFF2F5] ${
+                            i === 0 ? "aspect-[16/10] sm:col-span-2" : "aspect-[16/10]"
+                          }`}
+                        >
+                          <Image
+                            src={imgResolved.src}
+                            alt={isRtl ? img.altAr : img.altEn}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 840px"
+                            className="object-cover"
+                            priority={i === 0}
+                            {...(imgResolved.unoptimized ? { unoptimized: true } : {})}
+                          />
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 

@@ -12,8 +12,8 @@ import {
   GOVERNMENT_ENTITIES,
   PARTNERS,
 } from "@/data/company";
-import { PROJECTS } from "@/data/projects";
 import { isValidLocale } from "@/lib/i18n";
+import { getMergedProjects } from "@/lib/supabase/projects";
 
 export async function generateMetadata({
   params,
@@ -41,6 +41,7 @@ export default async function PartnersPage({
   if (!isValidLocale(locale)) notFound();
   const isRtl = locale === "ar";
   const Arrow = isRtl ? ArrowLeft : ArrowRight;
+  const mergedProjects = await getMergedProjects();
 
   return (
     <>
@@ -103,8 +104,8 @@ export default async function PartnersPage({
             >
               <span>
                 {isRtl
-                  ? `استعراض سجل المشاريع (${PROJECTS.length} سجلاً)`
-                  : `View Project Registry (${PROJECTS.length} Records)`}
+                  ? `استعراض سجل المشاريع (${mergedProjects.length} سجلاً)`
+                  : `View Project Registry (${mergedProjects.length} Records)`}
               </span>
               <Arrow className="h-4 w-4" />
             </Link>

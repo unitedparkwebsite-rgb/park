@@ -2,10 +2,18 @@ import { MetadataRoute } from "next";
 import { PROJECTS, hasRichCaseStudy } from "@/data/projects";
 import { resolveSiteBaseUrl } from "@/lib/site-url";
 import { getPublishedArticlesForSitemap } from "@/lib/supabase/articles";
+import { getMergedProjects } from "@/lib/supabase/projects";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = resolveSiteBaseUrl();
   const now = new Date();
+
+  let activeProjects = PROJECTS;
+  try {
+    activeProjects = await getMergedProjects();
+  } catch {
+    activeProjects = PROJECTS;
+  }
 
   const publicRoutes = [
     "",
@@ -15,7 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/businesses/park-contracting",
     "/businesses/park-real-estate",
     "/projects",
-    ...PROJECTS.filter(hasRichCaseStudy).map((p) => `/projects/${p.slug}`),
+    ...activeProjects.filter(hasRichCaseStudy).map((p) => `/projects/${p.slug}`),
     "/partners",
     "/contact",
     "/request-service",

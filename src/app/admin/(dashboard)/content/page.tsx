@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import {
   AlertCircle,
   BookOpen,
+  Building2,
   ChevronLeft,
   ExternalLink,
   PhoneCall,
@@ -10,6 +11,7 @@ import {
 import { requireAdmin } from "@/lib/supabase/admin-auth";
 import { PHASE_B_MIGRATION_REQUIRED_MESSAGE } from "@/lib/supabase/admin-phase-b";
 import { getAdminArticlesSummary } from "@/lib/supabase/articles";
+import { getAdminProjectsSummary } from "@/lib/supabase/projects";
 import { getAdminSiteContent } from "@/lib/supabase/site-content";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { formatGregorianDateAr } from "@/components/admin/admin-formatters";
@@ -23,13 +25,16 @@ export const metadata: Metadata = {
 
 export default async function AdminContentHubPage() {
   const admin = await requireAdmin();
-  const [state, articlesSummary] = await Promise.all([
+  const [state, articlesSummary, projectsSummary] = await Promise.all([
     getAdminSiteContent(),
     getAdminArticlesSummary(),
+    getAdminProjectsSummary(),
   ]);
   const contactNeedsMigration = !state.contactSupported || !state.socialSupported;
   const articlesNeedsMigration = !articlesSummary.supported;
-  const needsAnyMigration = contactNeedsMigration || articlesNeedsMigration;
+  const projectsNeedsMigration = !projectsSummary.supported;
+  const needsAnyMigration =
+    contactNeedsMigration || articlesNeedsMigration || projectsNeedsMigration;
   const activeSocialCount = state.socialLinks.filter((s) => s.isActive).length;
 
   return (
@@ -186,6 +191,70 @@ export default async function AdminContentHubPage() {
 
               <div className="pt-2 flex items-center justify-end gap-1.5 text-xs font-semibold text-[#244976]">
                 <span>فتح إدارة المقالات</span>
+                <ChevronLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform motion-reduce:transform-none" />
+              </div>
+            </div>
+          </Link>
+
+          {/* Card 3: Projects Registry */}
+          <Link
+            href="/admin/content/projects"
+            className="group bg-white rounded-md border border-[#DCE1E8] p-5 shadow-xs hover:border-[#244976] hover:shadow-md transition-all duration-150 motion-reduce:transition-none flex flex-col justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244976]"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="h-10 w-10 rounded-full bg-[#EEF3F8] border border-[#DCE1E8] text-[#244976] flex items-center justify-center shrink-0">
+                  <Building2 className="h-5 w-5" />
+                </div>
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                    projectsNeedsMigration
+                      ? "bg-amber-50 text-amber-800 border-amber-200"
+                      : "bg-emerald-50 text-emerald-800 border-emerald-200"
+                  }`}
+                >
+                  {projectsNeedsMigration ? "بانتظار SQL" : "مفعّل"}
+                </span>
+              </div>
+
+              <div>
+                <h2 className="text-sm font-bold text-[#0F2036] group-hover:text-[#244976] transition-colors">
+                  المشاريع
+                </h2>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  إدارة سجل المشاريع الهندسية، إضافة مشاريع جديدة، تعديل أو
+                  إخفاء المشاريع الحالية، تمييز المشاريع المميزة، ورفع الصور.
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-[#DCE1E8]/80 space-y-2">
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
+                <span>المشاريع الظاهرة بالموقع</span>
+                <span className="font-mono font-bold text-[#0F2036] tabular-nums">
+                  {projectsSummary.totalPublicCount}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
+                <span>معدّل / مضاف / مخفي</span>
+                <span className="font-mono font-semibold text-[#0F2036] tabular-nums" dir="ltr">
+                  {projectsSummary.overrideCount} / {projectsSummary.customCount} /{" "}
+                  {projectsSummary.hiddenCount}
+                </span>
+              </div>
+              {projectsSummary.latestUpdatedAt && (
+                <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+                  <span>آخر تحديث</span>
+                  <span>
+                    {formatGregorianDateAr(projectsSummary.latestUpdatedAt, {
+                      short: true,
+                    })}
+                  </span>
+                </div>
+              )}
+
+              <div className="pt-2 flex items-center justify-end gap-1.5 text-xs font-semibold text-[#244976]">
+                <span>فتح إدارة المشاريع</span>
                 <ChevronLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform motion-reduce:transform-none" />
               </div>
             </div>

@@ -15,8 +15,8 @@ import {
   CORPORATE_CREDENTIALS,
   GROUP_SECTORS,
 } from "@/data/company";
-import { PROJECTS } from "@/data/projects";
 import { isValidLocale } from "@/lib/i18n";
+import { getMergedProjects } from "@/lib/supabase/projects";
 import { getPublicSiteContent } from "@/lib/supabase/site-content";
 
 export async function generateMetadata({
@@ -45,7 +45,10 @@ export default async function AboutPage({
   if (!isValidLocale(locale)) notFound();
   const isRtl = locale === "ar";
   const Arrow = isRtl ? ArrowLeft : ArrowRight;
-  const { contact } = await getPublicSiteContent();
+  const [{ contact }, mergedProjects] = await Promise.all([
+    getPublicSiteContent(),
+    getMergedProjects(),
+  ]);
 
   const workforceStats = [
     {
@@ -294,8 +297,8 @@ export default async function AboutPage({
             >
               <span>
                 {isRtl
-                  ? `استعراض سجل المشاريع (${PROJECTS.length} سجلاً)`
-                  : `Explore Projects (${PROJECTS.length} Records)`}
+                  ? `استعراض سجل المشاريع (${mergedProjects.length} سجلاً)`
+                  : `Explore Projects (${mergedProjects.length} Records)`}
               </span>
               <Arrow className="h-4 w-4" />
             </Link>

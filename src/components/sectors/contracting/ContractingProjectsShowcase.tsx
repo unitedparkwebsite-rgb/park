@@ -3,10 +3,12 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Building2, Camera, FileCheck, MapPin } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { Reveal } from "@/components/MotionProvider";
-import { PROJECTS, SECTOR_CATEGORY_LABELS } from "@/data/projects";
+import { PROJECTS, SECTOR_CATEGORY_LABELS, type ProjectRecord } from "@/data/projects";
+import { resolveProjectImageSrc } from "@/lib/validations/projects-cms";
 
 interface ProjectsShowcaseProps {
   locale: Locale;
+  projects?: ProjectRecord[];
 }
 
 const FEATURED_CONTRACTING_CODES = [
@@ -18,12 +20,15 @@ const FEATURED_CONTRACTING_CODES = [
   "PRJ-34",
 ];
 
-export function ContractingProjectsShowcase({ locale }: ProjectsShowcaseProps) {
+export function ContractingProjectsShowcase({
+  locale,
+  projects = PROJECTS,
+}: ProjectsShowcaseProps) {
   const isRtl = locale === "ar";
   const Arrow = isRtl ? ArrowLeft : ArrowRight;
 
   const showcaseProjects = FEATURED_CONTRACTING_CODES.map((code) =>
-    PROJECTS.find((p) => p.code === code)
+    projects.find((p) => p.code === code)
   ).filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   return (
@@ -59,8 +64,8 @@ export function ContractingProjectsShowcase({ locale }: ProjectsShowcaseProps) {
             >
               <span>
                 {isRtl
-                  ? `استعراض سجل المشاريع الكامل (${PROJECTS.length} سجلاً)`
-                  : `View All ${PROJECTS.length} Project Records`}
+                  ? `استعراض سجل المشاريع الكامل (${projects.length} سجلاً)`
+                  : `View All ${projects.length} Project Records`}
               </span>
               <Arrow className="h-4 w-4" />
             </Link>
@@ -71,6 +76,7 @@ export function ContractingProjectsShowcase({ locale }: ProjectsShowcaseProps) {
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {showcaseProjects.map((project, idx) => {
             const sectorLabel = SECTOR_CATEGORY_LABELS[project.sectorCategory];
+            const projImg = resolveProjectImageSrc(project.image);
             return (
               <Reveal key={project.id} delay={idx * 0.06}>
                 <div className="group flex h-full flex-col justify-between border border-[#DCE1E8] bg-white transition-all duration-300 hover:border-[#244976]/40 hover:shadow-md">
@@ -79,13 +85,16 @@ export function ContractingProjectsShowcase({ locale }: ProjectsShowcaseProps) {
                       href={`/${locale}/projects/${project.slug}`}
                       className="relative block aspect-16/10 w-full overflow-hidden bg-[#0F2036]"
                     >
-                      <Image
-                        src={project.image}
-                        alt={isRtl ? project.nameAr : project.nameEn}
-                        fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                      />
+                      {projImg && (
+                        <Image
+                          src={projImg.src}
+                          alt={isRtl ? project.nameAr : project.nameEn}
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                          {...(projImg.unoptimized ? { unoptimized: true } : {})}
+                        />
+                      )}
                       <div
                         aria-hidden="true"
                         className="absolute inset-0 bg-gradient-to-t from-[#0A1526]/85 via-transparent to-transparent"
