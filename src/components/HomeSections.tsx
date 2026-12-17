@@ -8,6 +8,8 @@ import {
   ENGINEERING_APPLICATIONS,
   GROUP_SECTORS,
   PARTNERS,
+  type ClientInfo,
+  type PartnerInfo,
 } from "@/data/company";
 import { PROJECTS, type ProjectRecord } from "@/data/projects";
 import {
@@ -16,6 +18,7 @@ import {
   type Locale,
 } from "@/lib/i18n";
 import { resolveProjectImageSrc } from "@/lib/validations/projects-cms";
+import { resolvePartnerImageSrc } from "@/lib/validations/partners-cms";
 import {
   Reveal,
   StaggerContainer,
@@ -30,9 +33,13 @@ import {
 export function HomeSections({
   locale,
   projects = PROJECTS,
+  clients = CLIENTS,
+  partners = PARTNERS,
 }: {
   locale: Locale;
   projects?: ProjectRecord[];
+  clients?: readonly ClientInfo[];
+  partners?: readonly PartnerInfo[];
 }) {
   const isRtl = locale === "ar";
   const copy = UI_COPY[locale];
@@ -486,47 +493,51 @@ export function HomeSections({
             staggerDelay={0.03}
             className="mt-8 grid grid-cols-2 gap-px border border-[#DCE1E8] bg-[#DCE1E8] sm:grid-cols-3 lg:grid-cols-4"
           >
-            {CLIENTS.map((client) => (
-              <StaggerItem key={client.id} className="h-full">
-                <div className="group flex h-full flex-col justify-between bg-white p-5 transition-all duration-300 hover:bg-[#F9FAFC] hover:shadow-xs">
-                  <div>
-                    {/* Header: Badge & Category */}
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono-tech text-[12px] sm:text-[10px] uppercase tracking-wider text-[#244976]">
-                        {isRtl ? client.badgeAr : client.badgeEn}
-                      </span>
-                    </div>
+            {clients.map((client) => {
+              const clientImg = resolvePartnerImageSrc(client.logo);
+              return (
+                <StaggerItem key={client.id} className="h-full">
+                  <div className="group flex h-full flex-col justify-between bg-white p-5 transition-all duration-300 hover:bg-[#F9FAFC] hover:shadow-xs">
+                    <div>
+                      {/* Header: Badge & Category */}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono-tech text-[12px] sm:text-[10px] uppercase tracking-wider text-[#244976]">
+                          {isRtl ? client.badgeAr : client.badgeEn}
+                        </span>
+                      </div>
 
-                    {/* Logo Image Showcase */}
-                    <div className="mt-4 flex h-20 w-full items-center justify-center p-2 transition-transform duration-300 group-hover:scale-105">
-                      {client.logo ? (
-                        <Image
-                          src={client.logo}
-                          alt={isRtl ? client.nameAr : client.nameEn}
-                          width={220}
-                          height={80}
-                          sizes="220px"
-                          className="max-h-16 max-w-[85%] w-auto object-contain transition-all duration-300"
-                        />
-                      ) : (
-                        <div className="flex h-14 w-full items-center justify-center border border-[#DCE1E8] bg-[#F7F8FA] px-3 text-center">
-                          <span className="text-xs font-bold tracking-wide text-[#0F2036]">
-                            {isRtl ? client.nameAr : client.nameEn}
-                          </span>
-                        </div>
-                      )}
-                    </div>
+                      {/* Logo Image Showcase */}
+                      <div className="mt-4 flex h-20 w-full items-center justify-center p-2 transition-transform duration-300 group-hover:scale-105">
+                        {clientImg.isValid ? (
+                          <Image
+                            src={clientImg.src}
+                            alt={isRtl ? client.nameAr : client.nameEn}
+                            width={220}
+                            height={80}
+                            sizes="220px"
+                            {...(clientImg.unoptimized ? { unoptimized: true } : {})}
+                            className="max-h-16 max-w-[85%] w-auto object-contain transition-all duration-300"
+                          />
+                        ) : (
+                          <div className="flex h-14 w-full items-center justify-center border border-[#DCE1E8] bg-[#F7F8FA] px-3 text-center">
+                            <span className="text-xs font-bold tracking-wide text-[#0F2036]">
+                              {isRtl ? client.nameAr : client.nameEn}
+                            </span>
+                          </div>
+                        )}
+                      </div>
 
-                    <h3 className="mt-3 text-sm font-bold text-[#0F2036] transition-colors group-hover:text-[#244976]">
-                      {isRtl ? client.nameAr : client.nameEn}
-                    </h3>
+                      <h3 className="mt-3 text-sm font-bold text-[#0F2036] transition-colors group-hover:text-[#244976]">
+                        {isRtl ? client.nameAr : client.nameEn}
+                      </h3>
+                    </div>
+                    <p className="mt-3 border-t border-[#DCE1E8]/70 pt-2 text-[12px] sm:text-[11px] text-[#767E80]">
+                      {isRtl ? client.categoryAr : client.categoryEn}
+                    </p>
                   </div>
-                  <p className="mt-3 border-t border-[#DCE1E8]/70 pt-2 text-[12px] sm:text-[11px] text-[#767E80]">
-                    {isRtl ? client.categoryAr : client.categoryEn}
-                  </p>
-                </div>
-              </StaggerItem>
-            ))}
+                </StaggerItem>
+              );
+            })}
           </StaggerContainer>
         </div>
       </section>
@@ -562,38 +573,42 @@ export function HomeSections({
             staggerDelay={0.04}
             className="mt-7 grid grid-cols-2 gap-px border border-[#DCE1E8] bg-[#DCE1E8] sm:grid-cols-4 lg:grid-cols-4"
           >
-            {PARTNERS.map((partner) => (
-              <StaggerItem key={partner.id} className="h-full">
-                <div className="group flex h-full flex-col items-center justify-between bg-white p-4 text-center transition-all duration-200 hover:bg-[#F9FAFC] sm:p-5">
-                  <div className="flex w-full flex-col items-center">
-                    {partner.logo ? (
-                      <div className="relative flex h-14 w-full items-center justify-center p-1.5 transition-transform duration-300 group-hover:scale-105">
-                        <Image
-                          src={partner.logo}
-                          alt={partner.name}
-                          width={180}
-                          height={70}
-                          sizes="180px"
-                          className="max-h-11 w-auto max-w-[90%] object-contain transition-opacity duration-300"
-                        />
-                      </div>
-                    ) : (
-                      <div className="flex h-14 w-full items-center justify-center border border-[#DCE1E8] bg-[#F7F8FA] px-2 transition-colors group-hover:border-[#244976]/40">
-                        <span className="text-xs font-semibold tracking-wide text-[#0F2036]">
-                          {partner.name}
-                        </span>
-                      </div>
-                    )}
-                    <p className="mt-2.5 text-xs font-semibold text-[#0F2036]">
-                      {partner.name}
-                    </p>
+            {partners.map((partner) => {
+              const partnerImg = resolvePartnerImageSrc(partner.logo);
+              return (
+                <StaggerItem key={partner.id} className="h-full">
+                  <div className="group flex h-full flex-col items-center justify-between bg-white p-4 text-center transition-all duration-200 hover:bg-[#F9FAFC] sm:p-5">
+                    <div className="flex w-full flex-col items-center">
+                      {partnerImg.isValid ? (
+                        <div className="relative flex h-14 w-full items-center justify-center p-1.5 transition-transform duration-300 group-hover:scale-105">
+                          <Image
+                            src={partnerImg.src}
+                            alt={partner.name}
+                            width={180}
+                            height={70}
+                            sizes="180px"
+                            {...(partnerImg.unoptimized ? { unoptimized: true } : {})}
+                            className="max-h-11 w-auto max-w-[90%] object-contain transition-opacity duration-300"
+                          />
+                        </div>
+                      ) : (
+                        <div className="flex h-14 w-full items-center justify-center border border-[#DCE1E8] bg-[#F7F8FA] px-2 transition-colors group-hover:border-[#244976]/40">
+                          <span className="text-xs font-semibold tracking-wide text-[#0F2036]">
+                            {partner.name}
+                          </span>
+                        </div>
+                      )}
+                      <p className="mt-2.5 text-xs font-semibold text-[#0F2036]">
+                        {partner.name}
+                      </p>
+                    </div>
+                    <span className="mt-2 inline-block border border-[#DCE1E8] bg-[#F7F8FA] px-2 py-0.5 text-[12px] sm:text-[10px] font-medium text-[#465466]">
+                      {isRtl ? partner.statusBadgeAr : partner.statusBadgeEn}
+                    </span>
                   </div>
-                  <span className="mt-2 inline-block border border-[#DCE1E8] bg-[#F7F8FA] px-2 py-0.5 text-[12px] sm:text-[10px] font-medium text-[#465466]">
-                    {isRtl ? partner.statusBadgeAr : partner.statusBadgeEn}
-                  </span>
-                </div>
-              </StaggerItem>
-            ))}
+                </StaggerItem>
+              );
+            })}
           </StaggerContainer>
         </div>
       </section>
