@@ -1,8 +1,9 @@
 import { MetadataRoute } from "next";
 import { PROJECTS, hasRichCaseStudy } from "@/data/projects";
 import { resolveSiteBaseUrl } from "@/lib/site-url";
+import { getPublishedArticlesForSitemap } from "@/lib/supabase/articles";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = resolveSiteBaseUrl();
   const now = new Date();
 
@@ -50,6 +51,81 @@ export default function sitemap(): MetadataRoute.Sitemap {
         },
       },
     });
+  }
+
+  try {
+    const publishedArticles = await getPublishedArticlesForSitemap();
+    if (publishedArticles.length > 0) {
+      const hasAr = publishedArticles.some((a) =>
+        a.availableLocales.includes("ar")
+      );
+      const hasEn = publishedArticles.some((a) =>
+        a.availableLocales.includes("en")
+      );
+
+      if (hasAr) {
+        entries.push({
+          url: `${baseUrl}/ar/articles`,
+          lastModified: now,
+          changeFrequency: "weekly",
+          priority: 0.8,
+          alternates:
+            hasAr && hasEn
+              ? {
+                  languages: {
+                    ar: `${baseUrl}/ar/articles`,
+                    en: `${baseUrl}/en/articles`,
+                  },
+                }
+              : undefined,
+        });
+      }
+
+      if (hasEn) {
+        entries.push({
+          url: `${baseUrl}/en/articles`,
+          lastModified: now,
+          changeFrequency: "weekly",
+          priority: 0.8,
+          alternates:
+            hasAr && hasEn
+              ? {
+                  languages: {
+                    ar: `${baseUrl}/ar/articles`,
+                    en: `${baseUrl}/en/articles`,
+                  },
+                }
+              : undefined,
+        });
+      }
+
+      for (const art of publishedArticles) {
+        const parsedDate = art.lastModified ? new Date(art.lastModified) : now;
+        const lastModified = Number.isNaN(parsedDate.getTime())
+          ? now
+          : parsedDate;
+        const languages: Record<string, string> = {};
+        if (art.availableLocales.includes("ar")) {
+          languages.ar = `${baseUrl}/ar/articles/${art.slug}`;
+        }
+        if (art.availableLocales.includes("en")) {
+          languages.en = `${baseUrl}/en/articles/${art.slug}`;
+        }
+
+        for (const loc of art.availableLocales) {
+          entries.push({
+            url: `${baseUrl}/${loc}/articles/${art.slug}`,
+            lastModified,
+            changeFrequency: "monthly",
+            priority: 0.7,
+            alternates:
+              Object.keys(languages).length > 1 ? { languages } : undefined,
+          });
+        }
+      }
+    }
+  } catch {
+    // Preserve static sitemap entries on any DB read failure
   }
 
   return entries;
