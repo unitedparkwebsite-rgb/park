@@ -3,10 +3,40 @@ import Link from "next/link";
 import { ArrowUpLeft, ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { SocialMediaLinks } from "@/components/SocialMediaLinks";
 import { COMPANY_INFO, GROUP_SECTORS } from "@/data/company";
+import {
+  OFFICIAL_SOCIAL_ACCOUNTS,
+  type SocialAccountLink,
+} from "@/data/socialMedia";
 import { PROJECTS } from "@/data/projects";
 import type { Locale } from "@/lib/i18n";
+import {
+  toTelHref,
+  type SiteContactContent,
+} from "@/lib/validations/site-content";
 
-export function SiteFooter({ locale }: { locale: Locale }) {
+const FALLBACK_FOOTER_CONTACT: SiteContactContent = {
+  unifiedPhone: COMPANY_INFO.unifiedPhone,
+  phone: COMPANY_INFO.phone,
+  fax: COMPANY_INFO.fax,
+  email: COMPANY_INFO.email,
+  website: COMPANY_INFO.website,
+  addressAr: COMPANY_INFO.addressAr,
+  addressEn: COMPANY_INFO.addressEn,
+  riyadhAddressAr: COMPANY_INFO.riyadhAddressAr,
+  riyadhAddressEn: COMPANY_INFO.riyadhAddressEn,
+  workshopsAr: COMPANY_INFO.workshopsAr,
+  workshopsEn: COMPANY_INFO.workshopsEn,
+};
+
+export function SiteFooter({
+  locale,
+  contact = FALLBACK_FOOTER_CONTACT,
+  socialLinks = OFFICIAL_SOCIAL_ACCOUNTS,
+}: {
+  locale: Locale;
+  contact?: SiteContactContent;
+  socialLinks?: readonly SocialAccountLink[];
+}) {
   const isRtl = locale === "ar";
   const ArrowIcon = isRtl ? ArrowUpLeft : ArrowUpRight;
 
@@ -108,40 +138,40 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#B4B8BB]" />
                 <span>
-                  {isRtl ? COMPANY_INFO.addressAr : COMPANY_INFO.addressEn}
+                  {isRtl ? contact.addressAr : contact.addressEn}
                 </span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 shrink-0 text-[#B4B8BB]" />
                 <a
-                  href={`tel:${COMPANY_INFO.unifiedPhone}`}
+                  href={`tel:${toTelHref(contact.unifiedPhone)}`}
                   className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white lg:min-h-0"
                 >
                   <span className="text-xs text-[#B4B8BB]">
                     {isRtl ? "الرقم الموحد:" : "Unified:"}
                   </span>
                   <bdi dir="ltr" className="font-mono-tech font-semibold text-white [direction:ltr] [unicode-bidi:isolate]">
-                    {COMPANY_INFO.unifiedPhone}
+                    {contact.unifiedPhone}
                   </bdi>
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 shrink-0 text-[#B4B8BB]" />
                 <a
-                  href="tel:+966126604411"
+                  href={`tel:${toTelHref(contact.phone)}`}
                   dir="ltr"
                   className="inline-flex min-h-[44px] items-center font-mono-tech hover:text-white lg:min-h-0 [direction:ltr] [unicode-bidi:isolate]"
                 >
-                  <bdi dir="ltr">{COMPANY_INFO.phone}</bdi>
+                  <bdi dir="ltr">{contact.phone}</bdi>
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 shrink-0 text-[#B4B8BB]" />
                 <a
-                  href={`mailto:${COMPANY_INFO.email}`}
+                  href={`mailto:${contact.email}`}
                   className="inline-flex min-h-[44px] items-center font-mono-tech hover:text-white lg:min-h-0"
                 >
-                  {COMPANY_INFO.email}
+                  {contact.email}
                 </a>
               </li>
             </ul>
@@ -152,7 +182,11 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <p className="font-mono-tech text-[12px] sm:text-[11px] uppercase tracking-[0.16em] text-[#B4B8BB]">
               {isRtl ? "التواصل والقنوات الرسمية" : "OFFICIAL CHANNELS"}
             </p>
-            <SocialMediaLinks locale={locale} variant="footer" />
+            <SocialMediaLinks
+              locale={locale}
+              variant="footer"
+              accounts={socialLinks}
+            />
             <div className="mt-6 border-t border-white/10 pt-4">
               <Link
                 href={`/${locale}/contact`}

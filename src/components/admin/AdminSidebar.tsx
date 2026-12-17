@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   Inbox,
+  FileEdit,
   Menu,
   X,
   ExternalLink,
@@ -45,6 +46,12 @@ export function AdminSidebar({
       label: "طلبات الخدمات",
       icon: Inbox,
       badge: newRequestsCount > 0 ? newRequestsCount : null,
+    },
+    {
+      href: "/admin/content",
+      label: "المحتوى",
+      icon: FileEdit,
+      badge: null as number | null,
     },
   ];
 

@@ -5,7 +5,9 @@ export type SocialPlatformId =
   | "snapchat"
   | "threads"
   | "tiktok"
-  | "youtube";
+  | "youtube"
+  | "linkedin"
+  | "whatsapp";
 
 export interface SocialAccountLink {
   id: SocialPlatformId;

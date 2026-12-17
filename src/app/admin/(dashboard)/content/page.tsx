@@ -1,0 +1,126 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import {
+  AlertCircle,
+  ChevronLeft,
+  ExternalLink,
+  PhoneCall,
+} from "lucide-react";
+import { requireAdmin } from "@/lib/supabase/admin-auth";
+import { PHASE_B_MIGRATION_REQUIRED_MESSAGE } from "@/lib/supabase/admin-phase-b";
+import { getAdminSiteContent } from "@/lib/supabase/site-content";
+import { AdminHeader } from "@/components/admin/AdminHeader";
+import { formatGregorianDateAr } from "@/components/admin/admin-formatters";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "إدارة المحتوى | إدارة بارك المتحدة",
+  robots: { index: false, follow: false },
+};
+
+export default async function AdminContentHubPage() {
+  const admin = await requireAdmin();
+  const state = await getAdminSiteContent();
+  const needsMigration = !state.contactSupported || !state.socialSupported;
+  const activeSocialCount = state.socialLinks.filter((s) => s.isActive).length;
+
+  return (
+    <div>
+      <AdminHeader
+        title="إدارة محتوى الموقع"
+        subtitle="إدارة معلومات التواصل والقنوات الرسمية المعروضة في الموقع العام باللغتين"
+        admin={admin}
+        actions={
+          <a
+            href="/ar/contact"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-2 px-3.5 py-2 rounded-md border border-[#DCE1E8] bg-white hover:bg-[#F7F8FA] text-xs font-semibold text-[#0F2036] transition-colors shadow-xs"
+          >
+            <ExternalLink className="h-4 w-4 text-[#244976]" />
+            <span>عرض الموقع</span>
+          </a>
+        }
+      />
+
+      <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+        {needsMigration && (
+          <div
+            role="status"
+            className="flex items-start sm:items-center gap-3 rounded-md border border-amber-300 bg-amber-50/90 px-4 py-3.5 text-xs text-amber-950 shadow-xs"
+          >
+            <AlertCircle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5 sm:mt-0" />
+            <span>
+              <strong>{PHASE_B_MIGRATION_REQUIRED_MESSAGE}:</strong> جداول المحتوى
+              (`site_contact_settings` و`site_social_links`) غير مضافة بعد؛ يعرض
+              الموقع القيم الافتراضية من الكود بأمان حتى تشغيل ملفات SQL.
+            </span>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <Link
+            href="/admin/content/contact"
+            className="group bg-white rounded-md border border-[#DCE1E8] p-5 shadow-xs hover:border-[#244976] hover:shadow-md transition-all duration-150 motion-reduce:transition-none flex flex-col justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244976]"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="h-10 w-10 rounded-full bg-[#EEF3F8] border border-[#DCE1E8] text-[#244976] flex items-center justify-center shrink-0">
+                  <PhoneCall className="h-5 w-5" />
+                </div>
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                    needsMigration
+                      ? "bg-amber-50 text-amber-800 border-amber-200"
+                      : "bg-emerald-50 text-emerald-800 border-emerald-200"
+                  }`}
+                >
+                  {needsMigration ? "بانتظار SQL" : "مفعّل"}
+                </span>
+              </div>
+
+              <div>
+                <h2 className="text-sm font-bold text-[#0F2036] group-hover:text-[#244976] transition-colors">
+                  التواصل والروابط
+                </h2>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  تعديل أرقام الهاتف والرقم الموحد والبريد والعناوين الرسمية،
+                  وإدارة وترتيب روابط منصات التواصل الاجتماعي.
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-[#DCE1E8]/80 space-y-2">
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
+                <span>المنصات المفعّلة</span>
+                <span className="font-mono font-bold text-[#0F2036] tabular-nums">
+                  {activeSocialCount}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
+                <span>الرقم الموحد</span>
+                <span className="font-mono font-semibold text-[#0F2036]" dir="ltr">
+                  {state.contact.unifiedPhone}
+                </span>
+              </div>
+              {state.updatedAt && (
+                <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+                  <span>آخر تحديث</span>
+                  <span>
+                    {formatGregorianDateAr(state.updatedAt, { short: true })}
+                  </span>
+                </div>
+              )}
+
+              <div className="pt-2 flex items-center justify-end gap-1.5 text-xs font-semibold text-[#244976]">
+                <span>فتح إدارة التواصل والروابط</span>
+                <ChevronLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform motion-reduce:transform-none" />
+              </div>
+            </div>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
