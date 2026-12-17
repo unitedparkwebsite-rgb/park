@@ -2,12 +2,14 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import {
   AlertCircle,
+  BookOpen,
   ChevronLeft,
   ExternalLink,
   PhoneCall,
 } from "lucide-react";
 import { requireAdmin } from "@/lib/supabase/admin-auth";
 import { PHASE_B_MIGRATION_REQUIRED_MESSAGE } from "@/lib/supabase/admin-phase-b";
+import { getAdminArticlesSummary } from "@/lib/supabase/articles";
 import { getAdminSiteContent } from "@/lib/supabase/site-content";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { formatGregorianDateAr } from "@/components/admin/admin-formatters";
@@ -21,15 +23,20 @@ export const metadata: Metadata = {
 
 export default async function AdminContentHubPage() {
   const admin = await requireAdmin();
-  const state = await getAdminSiteContent();
-  const needsMigration = !state.contactSupported || !state.socialSupported;
+  const [state, articlesSummary] = await Promise.all([
+    getAdminSiteContent(),
+    getAdminArticlesSummary(),
+  ]);
+  const contactNeedsMigration = !state.contactSupported || !state.socialSupported;
+  const articlesNeedsMigration = !articlesSummary.supported;
+  const needsAnyMigration = contactNeedsMigration || articlesNeedsMigration;
   const activeSocialCount = state.socialLinks.filter((s) => s.isActive).length;
 
   return (
     <div>
       <AdminHeader
         title="إدارة محتوى الموقع"
-        subtitle="إدارة معلومات التواصل والقنوات الرسمية المعروضة في الموقع العام باللغتين"
+        subtitle="إدارة معلومات التواصل والقنوات الرسمية والمقالات المعروضة في الموقع العام باللغتين"
         admin={admin}
         actions={
           <a
@@ -45,21 +52,22 @@ export default async function AdminContentHubPage() {
       />
 
       <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
-        {needsMigration && (
+        {needsAnyMigration && (
           <div
             role="status"
             className="flex items-start sm:items-center gap-3 rounded-md border border-amber-300 bg-amber-50/90 px-4 py-3.5 text-xs text-amber-950 shadow-xs"
           >
             <AlertCircle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5 sm:mt-0" />
             <span>
-              <strong>{PHASE_B_MIGRATION_REQUIRED_MESSAGE}:</strong> جداول المحتوى
-              (`site_contact_settings` و`site_social_links`) غير مضافة بعد؛ يعرض
-              الموقع القيم الافتراضية من الكود بأمان حتى تشغيل ملفات SQL.
+              <strong>{PHASE_B_MIGRATION_REQUIRED_MESSAGE}:</strong> بعض جداول
+              المحتوى في قاعدة البيانات لم تُضف بعد؛ يعمل الموقع العام بشكل
+              آمن على الإعدادات الافتراضية حتى تشغيل ملفات SQL الخاصة بها.
             </span>
           </div>
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {/* Card 1: Contact & Social Links */}
           <Link
             href="/admin/content/contact"
             className="group bg-white rounded-md border border-[#DCE1E8] p-5 shadow-xs hover:border-[#244976] hover:shadow-md transition-all duration-150 motion-reduce:transition-none flex flex-col justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244976]"
@@ -71,12 +79,12 @@ export default async function AdminContentHubPage() {
                 </div>
                 <span
                   className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                    needsMigration
+                    contactNeedsMigration
                       ? "bg-amber-50 text-amber-800 border-amber-200"
                       : "bg-emerald-50 text-emerald-800 border-emerald-200"
                   }`}
                 >
-                  {needsMigration ? "بانتظار SQL" : "مفعّل"}
+                  {contactNeedsMigration ? "بانتظار SQL" : "مفعّل"}
                 </span>
               </div>
 
@@ -115,6 +123,69 @@ export default async function AdminContentHubPage() {
 
               <div className="pt-2 flex items-center justify-end gap-1.5 text-xs font-semibold text-[#244976]">
                 <span>فتح إدارة التواصل والروابط</span>
+                <ChevronLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform motion-reduce:transform-none" />
+              </div>
+            </div>
+          </Link>
+
+          {/* Card 2: Articles */}
+          <Link
+            href="/admin/content/articles"
+            className="group bg-white rounded-md border border-[#DCE1E8] p-5 shadow-xs hover:border-[#244976] hover:shadow-md transition-all duration-150 motion-reduce:transition-none flex flex-col justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244976]"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="h-10 w-10 rounded-full bg-[#EEF3F8] border border-[#DCE1E8] text-[#244976] flex items-center justify-center shrink-0">
+                  <BookOpen className="h-5 w-5" />
+                </div>
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                    articlesNeedsMigration
+                      ? "bg-amber-50 text-amber-800 border-amber-200"
+                      : "bg-emerald-50 text-emerald-800 border-emerald-200"
+                  }`}
+                >
+                  {articlesNeedsMigration ? "بانتظار SQL" : "مفعّل"}
+                </span>
+              </div>
+
+              <div>
+                <h2 className="text-sm font-bold text-[#0F2036] group-hover:text-[#244976] transition-colors">
+                  المقالات
+                </h2>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  إنشاء وتحرير المقالات والأخبار الهندسية باللغتين العربية
+                  والإنجليزية، وإدارة التصنيفات والصور وحالة النشر.
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-[#DCE1E8]/80 space-y-2">
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
+                <span>المقالات المنشورة</span>
+                <span className="font-mono font-bold text-[#0F2036] tabular-nums">
+                  {articlesSummary.publishedCount}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
+                <span>المسودات</span>
+                <span className="font-mono font-semibold text-[#0F2036] tabular-nums">
+                  {articlesSummary.draftCount}
+                </span>
+              </div>
+              {articlesSummary.latestUpdatedAt && (
+                <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+                  <span>آخر تحديث</span>
+                  <span>
+                    {formatGregorianDateAr(articlesSummary.latestUpdatedAt, {
+                      short: true,
+                    })}
+                  </span>
+                </div>
+              )}
+
+              <div className="pt-2 flex items-center justify-end gap-1.5 text-xs font-semibold text-[#244976]">
+                <span>فتح إدارة المقالات</span>
                 <ChevronLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform motion-reduce:transform-none" />
               </div>
             </div>

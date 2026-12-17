@@ -30,9 +30,11 @@ const FALLBACK_HEADER_CONTACT: SiteContactContent = {
 export function SiteHeader({
   locale,
   contact = FALLBACK_HEADER_CONTACT,
+  showArticlesNav = false,
 }: {
   locale: Locale;
   contact?: SiteContactContent;
+  showArticlesNav?: boolean;
 }) {
   const pathname = usePathname() || `/${locale}`;
   const isRtl = locale === "ar";
@@ -111,6 +113,14 @@ export function SiteHeader({
     `/${otherLocale}`
   );
 
+  const navItems = showArticlesNav
+    ? [
+        ...NAV_ITEMS.slice(0, 5),
+        { key: "articles", href: "/articles", en: "Articles", ar: "المقالات" } as const,
+        ...NAV_ITEMS.slice(5),
+      ]
+    : NAV_ITEMS;
+
   const isActive = (href: string) => {
     const full = `/${locale}${href}`;
     if (href === "") return pathname === `/${locale}` || pathname === `/${locale}/`;
@@ -188,7 +198,7 @@ export function SiteHeader({
 
         {/* Desktop Links — Calibrated Editorial Spacing */}
         <nav className="hidden items-center gap-2 lg:flex" aria-label="Main Navigation">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const active = isActive(item.href);
             if (item.key === "businesses") {
               return (
@@ -314,7 +324,7 @@ export function SiteHeader({
             className="max-h-[calc(100dvh-62px-env(safe-area-inset-top,0px))] overflow-y-auto overscroll-contain border-t border-[#DCE1E8] bg-white px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:max-h-[calc(100dvh-68px-env(safe-area-inset-top,0px))] lg:hidden"
           >
             <nav className="flex flex-col divide-y divide-[#DCE1E8]/70">
-              {NAV_ITEMS.map((item) => (
+              {navItems.map((item) => (
                 <Link
                   key={item.key}
                   href={`/${locale}${item.href}`}

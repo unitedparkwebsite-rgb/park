@@ -5,6 +5,7 @@ import { MotionProvider } from "@/components/MotionProvider";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { isValidLocale } from "@/lib/i18n";
+import { hasPublishedArticlesForLocale } from "@/lib/supabase/articles";
 import { getPublicSiteContent } from "@/lib/supabase/site-content";
 
 export function generateStaticParams() {
@@ -46,15 +47,27 @@ export default async function LocaleLayout({
     notFound();
   }
   const dir = locale === "ar" ? "rtl" : "ltr";
-  const { contact, socialLinks } = await getPublicSiteContent();
+  const [{ contact, socialLinks }, showArticlesNav] = await Promise.all([
+    getPublicSiteContent(),
+    hasPublishedArticlesForLocale(locale),
+  ]);
 
   return (
     <div dir={dir} lang={locale} className="flex min-h-dvh flex-col">
       <LocaleDocumentSync locale={locale} />
       <MotionProvider>
-        <SiteHeader locale={locale} contact={contact} />
+        <SiteHeader
+          locale={locale}
+          contact={contact}
+          showArticlesNav={showArticlesNav}
+        />
         <main className="flex-1">{children}</main>
-        <SiteFooter locale={locale} contact={contact} socialLinks={socialLinks} />
+        <SiteFooter
+          locale={locale}
+          contact={contact}
+          socialLinks={socialLinks}
+          showArticlesNav={showArticlesNav}
+        />
       </MotionProvider>
     </div>
   );

@@ -32,10 +32,12 @@ export function SiteFooter({
   locale,
   contact = FALLBACK_FOOTER_CONTACT,
   socialLinks = OFFICIAL_SOCIAL_ACCOUNTS,
+  showArticlesNav = false,
 }: {
   locale: Locale;
   contact?: SiteContactContent;
   socialLinks?: readonly SocialAccountLink[];
+  showArticlesNav?: boolean;
 }) {
   const isRtl = locale === "ar";
   const ArrowIcon = isRtl ? ArrowUpLeft : ArrowUpRight;
@@ -102,6 +104,13 @@ export function SiteFooter({
                   {isRtl ? "الشركاء والعملاء" : "Partners & Clients"}
                 </Link>
               </li>
+              {showArticlesNav && (
+                <li>
+                  <Link href={`/${locale}/articles`} className="inline-flex min-h-[44px] items-center hover:text-white lg:min-h-0">
+                    {isRtl ? "المقالات والأخبار" : "Articles & Insights"}
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
 
