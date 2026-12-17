@@ -29,6 +29,24 @@ import {
   type ServiceCategory,
 } from "@/lib/validations/service-request";
 import { verifyFileMagicBytes } from "@/lib/validations/file-magic";
+import {
+  toTelHref,
+  type SiteContactContent,
+} from "@/lib/validations/site-content";
+
+const FALLBACK_FORM_CONTACT: SiteContactContent = {
+  unifiedPhone: COMPANY_INFO.unifiedPhone,
+  phone: COMPANY_INFO.phone,
+  fax: COMPANY_INFO.fax,
+  email: COMPANY_INFO.email,
+  website: COMPANY_INFO.website,
+  addressAr: COMPANY_INFO.addressAr,
+  addressEn: COMPANY_INFO.addressEn,
+  riyadhAddressAr: COMPANY_INFO.riyadhAddressAr,
+  riyadhAddressEn: COMPANY_INFO.riyadhAddressEn,
+  workshopsAr: COMPANY_INFO.workshopsAr,
+  workshopsEn: COMPANY_INFO.workshopsEn,
+};
 
 interface FormErrors {
   customerName?: string;
@@ -64,7 +82,13 @@ function localizeServerErrors(
   return out;
 }
 
-export function ServiceRequestForm({ locale }: { locale: Locale }) {
+export function ServiceRequestForm({
+  locale,
+  contact = FALLBACK_FORM_CONTACT,
+}: {
+  locale: Locale;
+  contact?: SiteContactContent;
+}) {
   const isRtl = locale === "ar";
   const fileInputRef = useRef<HTMLInputElement>(null);
   const submittingRef = useRef(false);
@@ -487,27 +511,27 @@ export function ServiceRequestForm({ locale }: { locale: Locale }) {
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-mono-tech text-[#465466]">
             <a
-              href={`tel:${COMPANY_INFO.unifiedPhone}`}
+              href={`tel:${toTelHref(contact.unifiedPhone)}`}
               className="inline-flex items-center gap-1.5 font-semibold text-[#0F2036] hover:text-[#244976]"
             >
               <span className="font-sans font-medium text-[#767E80]">
                 {isRtl ? "الرقم الموحد:" : "Unified:"}
               </span>
               <bdi dir="ltr" className="[direction:ltr] [unicode-bidi:isolate]">
-                {COMPANY_INFO.unifiedPhone}
+                {contact.unifiedPhone}
               </bdi>
             </a>
             <span className="text-[#B4B8BB]">|</span>
             <a
-              href="tel:+966126604411"
+              href={`tel:${toTelHref(contact.phone)}`}
               dir="ltr"
               className="hover:text-[#244976] [direction:ltr] [unicode-bidi:isolate]"
             >
-              <bdi dir="ltr">+966 12 6604411</bdi>
+              <bdi dir="ltr">{contact.phone}</bdi>
             </a>
             <span className="text-[#B4B8BB]">|</span>
-            <a href="mailto:info@park.com.sa" className="hover:text-[#244976]">
-              info@park.com.sa
+            <a href={`mailto:${contact.email}`} className="hover:text-[#244976]">
+              {contact.email}
             </a>
           </div>
         </div>

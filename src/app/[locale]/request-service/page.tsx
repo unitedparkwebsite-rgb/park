@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ServiceRequestForm } from "@/components/ServiceRequestForm";
 import { SubpageHeader } from "@/components/SubpageHeader";
-import { COMPANY_INFO } from "@/data/company";
 import { isValidLocale } from "@/lib/i18n";
+import { getPublicSiteContent } from "@/lib/supabase/site-content";
+import { toTelHref } from "@/lib/validations/site-content";
 
 export async function generateMetadata({
   params,
@@ -27,6 +28,7 @@ export default async function RequestServicePage({
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
   const isRtl = locale === "ar";
+  const { contact } = await getPublicSiteContent();
 
   return (
     <>
@@ -46,7 +48,7 @@ export default async function RequestServicePage({
       <section className="bg-[#F7F8FA] py-14 sm:py-20">
         <div className="mx-auto grid max-w-[1360px] grid-cols-1 gap-8 px-6 lg:grid-cols-12 lg:px-10">
           <div className="lg:col-span-8">
-            <ServiceRequestForm locale={locale} />
+            <ServiceRequestForm locale={locale} contact={contact} />
           </div>
           <aside className="space-y-6 lg:col-span-4">
             <div className="border border-[#DCE1E8] bg-white p-6">
@@ -60,11 +62,11 @@ export default async function RequestServicePage({
                   </dt>
                   <dd className="mt-1 font-mono-tech text-base font-bold text-[#244976]">
                     <a
-                      href={`tel:${COMPANY_INFO.unifiedPhone}`}
+                      href={`tel:${toTelHref(contact.unifiedPhone)}`}
                       className="hover:text-[#0F2036] max-lg:inline-flex max-lg:min-h-[44px] max-lg:items-center"
                     >
                       <bdi dir="ltr" className="[direction:ltr] [unicode-bidi:isolate]">
-                        {COMPANY_INFO.unifiedPhone}
+                        {contact.unifiedPhone}
                       </bdi>
                     </a>
                   </dd>
@@ -75,7 +77,7 @@ export default async function RequestServicePage({
                   </dt>
                   <dd className="mt-1 font-mono-tech font-semibold text-[#0F2036]">
                     <bdi dir="ltr" className="[direction:ltr] [unicode-bidi:isolate]">
-                      {COMPANY_INFO.phone}
+                      {contact.phone}
                     </bdi>
                   </dd>
                 </div>
@@ -84,7 +86,7 @@ export default async function RequestServicePage({
                     {isRtl ? "البريد الإلكتروني" : "Email"}
                   </dt>
                   <dd className="mt-1 font-mono-tech font-semibold text-[#0F2036]">
-                    {COMPANY_INFO.email}
+                    {contact.email}
                   </dd>
                 </div>
                 <div>
@@ -92,7 +94,7 @@ export default async function RequestServicePage({
                     {isRtl ? "المقر الرئيسي" : "Headquarters"}
                   </dt>
                   <dd className="mt-1 text-xs leading-relaxed text-[#465466]">
-                    {isRtl ? COMPANY_INFO.addressAr : COMPANY_INFO.addressEn}
+                    {isRtl ? contact.addressAr : contact.addressEn}
                   </dd>
                 </div>
               </dl>

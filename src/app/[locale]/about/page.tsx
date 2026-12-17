@@ -17,6 +17,7 @@ import {
 } from "@/data/company";
 import { PROJECTS } from "@/data/projects";
 import { isValidLocale } from "@/lib/i18n";
+import { getPublicSiteContent } from "@/lib/supabase/site-content";
 
 export async function generateMetadata({
   params,
@@ -44,6 +45,7 @@ export default async function AboutPage({
   if (!isValidLocale(locale)) notFound();
   const isRtl = locale === "ar";
   const Arrow = isRtl ? ArrowLeft : ArrowRight;
+  const { contact } = await getPublicSiteContent();
 
   const workforceStats = [
     {
@@ -126,7 +128,7 @@ export default async function AboutPage({
                 <div className="flex items-start gap-2">
                   <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#244976]" />
                   <span className="font-medium text-[#0F2036]">
-                    {isRtl ? COMPANY_INFO.workshopsAr : COMPANY_INFO.workshopsEn}
+                    {isRtl ? contact.workshopsAr : contact.workshopsEn}
                   </span>
                 </div>
                 <div className="flex items-start gap-2">

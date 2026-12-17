@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Mail, MapPin, Phone } from "lucide-react";
 import { SocialMediaLinks } from "@/components/SocialMediaLinks";
 import { SubpageHeader } from "@/components/SubpageHeader";
-import { COMPANY_INFO } from "@/data/company";
 import { isValidLocale } from "@/lib/i18n";
+import { getPublicSiteContent } from "@/lib/supabase/site-content";
+import { toTelHref } from "@/lib/validations/site-content";
 
 export async function generateMetadata({
   params,
@@ -30,6 +31,7 @@ export default async function ContactPage({
   if (!isValidLocale(locale)) notFound();
   const isRtl = locale === "ar";
   const Arrow = isRtl ? ArrowLeft : ArrowRight;
+  const { contact, socialLinks } = await getPublicSiteContent();
 
   return (
     <>
@@ -55,7 +57,7 @@ export default async function ContactPage({
                 {isRtl ? "المقر الرئيسي — جدة" : "HEADQUARTERS — JEDDAH"}
               </p>
               <p className="mt-2 text-sm font-medium leading-relaxed text-[#0F2036]">
-                {isRtl ? COMPANY_INFO.addressAr : COMPANY_INFO.addressEn}
+                {isRtl ? contact.addressAr : contact.addressEn}
               </p>
             </div>
 
@@ -65,10 +67,10 @@ export default async function ContactPage({
                 {isRtl ? "فرع الرياض" : "RIYADH BRANCH"}
               </p>
               <p className="mt-2 text-sm font-medium leading-relaxed text-[#0F2036]">
-                {isRtl ? COMPANY_INFO.riyadhAddressAr : COMPANY_INFO.riyadhAddressEn}
+                {isRtl ? contact.riyadhAddressAr : contact.riyadhAddressEn}
               </p>
               <p className="mt-3 border-t border-[#DCE1E8] pt-2.5 text-xs text-[#465466]">
-                {isRtl ? COMPANY_INFO.workshopsAr : COMPANY_INFO.workshopsEn}
+                {isRtl ? contact.workshopsAr : contact.workshopsEn}
               </p>
             </div>
 
@@ -78,11 +80,11 @@ export default async function ContactPage({
                 {isRtl ? "الرقم الموحد" : "UNIFIED NUMBER"}
               </p>
               <a
-                href={`tel:${COMPANY_INFO.unifiedPhone}`}
+                href={`tel:${toTelHref(contact.unifiedPhone)}`}
                 dir="ltr"
                 className="mt-2 inline-block font-mono-tech text-xl font-semibold tracking-wide text-[#0F2036] hover:text-[#244976] [direction:ltr] [unicode-bidi:isolate] max-lg:inline-flex max-lg:min-h-[44px] max-lg:items-center"
               >
-                <bdi dir="ltr">{COMPANY_INFO.unifiedPhone}</bdi>
+                <bdi dir="ltr">{contact.unifiedPhone}</bdi>
               </a>
               <dl className="mt-3 space-y-1.5 border-t border-[#DCE1E8] pt-3 text-xs max-lg:space-y-0">
                 <div className="flex items-center justify-between gap-3">
@@ -91,27 +93,29 @@ export default async function ContactPage({
                   </dt>
                   <dd>
                     <a
-                      href="tel:+966126604411"
+                      href={`tel:${toTelHref(contact.phone)}`}
                       dir="ltr"
                       className="font-mono-tech font-medium tabular-nums text-[#0F2036] hover:text-[#244976] [direction:ltr] [unicode-bidi:isolate] max-lg:inline-flex max-lg:min-h-[44px] max-lg:items-center"
                     >
-                      <bdi dir="ltr">{COMPANY_INFO.phone}</bdi>
+                      <bdi dir="ltr">{contact.phone}</bdi>
                     </a>
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-3">
-                  <dt className="text-[#767E80]">
-                    {isRtl ? "الفاكس" : "Fax"}
-                  </dt>
-                  <dd>
-                    <bdi
-                      dir="ltr"
-                      className="font-mono-tech font-medium tabular-nums text-[#465466] [direction:ltr] [unicode-bidi:isolate]"
-                    >
-                      {COMPANY_INFO.fax}
-                    </bdi>
-                  </dd>
-                </div>
+                {contact.fax && (
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-[#767E80]">
+                      {isRtl ? "الفاكس" : "Fax"}
+                    </dt>
+                    <dd>
+                      <bdi
+                        dir="ltr"
+                        className="font-mono-tech font-medium tabular-nums text-[#465466] [direction:ltr] [unicode-bidi:isolate]"
+                      >
+                        {contact.fax}
+                      </bdi>
+                    </dd>
+                  </div>
+                )}
               </dl>
             </div>
 
@@ -121,10 +125,10 @@ export default async function ContactPage({
                 {isRtl ? "البريد الإلكتروني" : "OFFICIAL EMAIL"}
               </p>
               <a
-                href={`mailto:${COMPANY_INFO.email}`}
+                href={`mailto:${contact.email}`}
                 className="mt-2 inline-block font-mono-tech text-lg font-semibold text-[#0F2036] hover:text-[#244976] max-lg:inline-flex max-lg:min-h-[44px] max-lg:items-center"
               >
-                {COMPANY_INFO.email}
+                {contact.email}
               </a>
               <p className="mt-3 border-t border-[#DCE1E8] pt-2.5 text-xs text-[#465466]">
                 {isRtl
@@ -145,7 +149,7 @@ export default async function ContactPage({
                   : "Follow United Park Group on Social Media"}
               </h2>
             </div>
-            <SocialMediaLinks locale={locale} variant="contact" />
+            <SocialMediaLinks locale={locale} variant="contact" accounts={socialLinks} />
           </div>
 
           <div className="mt-8 flex flex-col items-start justify-between gap-6 border border-[#DCE1E8] bg-white p-8 sm:flex-row sm:items-center">

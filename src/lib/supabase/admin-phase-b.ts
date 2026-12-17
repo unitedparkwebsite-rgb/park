@@ -76,7 +76,9 @@ export function isSchemaMissingError(error: unknown): boolean {
   const mentionsPhaseBObject =
     combined.includes("archived_at") ||
     combined.includes("request_internal_notes") ||
-    combined.includes("admin_audit_log");
+    combined.includes("admin_audit_log") ||
+    combined.includes("site_contact_settings") ||
+    combined.includes("site_social_links");
 
   if (!mentionsPhaseBObject) return false;
 

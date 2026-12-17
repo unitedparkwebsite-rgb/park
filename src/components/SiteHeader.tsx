@@ -8,8 +8,32 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { COMPANY_INFO, GROUP_SECTORS } from "@/data/company";
 import { NAV_ITEMS, UI_COPY, type Locale } from "@/lib/i18n";
+import {
+  toTelHref,
+  type SiteContactContent,
+} from "@/lib/validations/site-content";
 
-export function SiteHeader({ locale }: { locale: Locale }) {
+const FALLBACK_HEADER_CONTACT: SiteContactContent = {
+  unifiedPhone: COMPANY_INFO.unifiedPhone,
+  phone: COMPANY_INFO.phone,
+  fax: COMPANY_INFO.fax,
+  email: COMPANY_INFO.email,
+  website: COMPANY_INFO.website,
+  addressAr: COMPANY_INFO.addressAr,
+  addressEn: COMPANY_INFO.addressEn,
+  riyadhAddressAr: COMPANY_INFO.riyadhAddressAr,
+  riyadhAddressEn: COMPANY_INFO.riyadhAddressEn,
+  workshopsAr: COMPANY_INFO.workshopsAr,
+  workshopsEn: COMPANY_INFO.workshopsEn,
+};
+
+export function SiteHeader({
+  locale,
+  contact = FALLBACK_HEADER_CONTACT,
+}: {
+  locale: Locale;
+  contact?: SiteContactContent;
+}) {
   const pathname = usePathname() || `/${locale}`;
   const isRtl = locale === "ar";
   const otherLocale: Locale = locale === "ar" ? "en" : "ar";
@@ -114,30 +138,30 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           </span>
           <div className="flex items-center gap-5 font-mono-tech">
             <a
-              href={`tel:${COMPANY_INFO.unifiedPhone}`}
+              href={`tel:${toTelHref(contact.unifiedPhone)}`}
               className="inline-flex items-center gap-1.5 transition-colors hover:text-[#244976]"
             >
               <span className="font-sans text-[#767E80]">
                 {isRtl ? "الرقم الموحد:" : "Unified:"}
               </span>
               <bdi dir="ltr" className="font-semibold text-[#0F2036] [direction:ltr] [unicode-bidi:isolate]">
-                {COMPANY_INFO.unifiedPhone}
+                {contact.unifiedPhone}
               </bdi>
             </a>
             <span className="text-[#B4B8BB]">|</span>
             <a
-              href="tel:+966126604411"
+              href={`tel:${toTelHref(contact.phone)}`}
               dir="ltr"
               className="transition-colors hover:text-[#244976] [direction:ltr] [unicode-bidi:isolate]"
             >
-              <bdi dir="ltr">+966 12 6604411</bdi>
+              <bdi dir="ltr">{contact.phone}</bdi>
             </a>
             <span className="text-[#B4B8BB]">|</span>
             <a
-              href="mailto:info@park.com.sa"
+              href={`mailto:${contact.email}`}
               className="transition-colors hover:text-[#244976]"
             >
-              info@park.com.sa
+              {contact.email}
             </a>
           </div>
         </div>
@@ -326,30 +350,30 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                 </p>
                 <div className="flex flex-col gap-0.5 ps-3 font-mono-tech">
                   <a
-                    href={`tel:${COMPANY_INFO.unifiedPhone}`}
+                    href={`tel:${toTelHref(contact.unifiedPhone)}`}
                     className="inline-flex min-h-[44px] items-center gap-2 text-[#0F2036] hover:text-[#244976]"
                   >
                     <span className="font-sans text-xs font-medium text-[#767E80]">
                       {isRtl ? "الرقم الموحد:" : "Unified:"}
                     </span>
                     <bdi dir="ltr" className="font-semibold [direction:ltr] [unicode-bidi:isolate]">
-                      {COMPANY_INFO.unifiedPhone}
+                      {contact.unifiedPhone}
                     </bdi>
                   </a>
                   <a
-                    href="tel:+966126604411"
+                    href={`tel:${toTelHref(contact.phone)}`}
                     dir="ltr"
                     className={`inline-flex min-h-[44px] items-center text-[#0F2036] hover:text-[#244976] [direction:ltr] [unicode-bidi:isolate] ${
                       isRtl ? "justify-end" : ""
                     }`}
                   >
-                    <bdi dir="ltr">+966 12 6604411</bdi>
+                    <bdi dir="ltr">{contact.phone}</bdi>
                   </a>
                   <a
-                    href="mailto:info@park.com.sa"
+                    href={`mailto:${contact.email}`}
                     className="inline-flex min-h-[44px] items-center text-[#0F2036] hover:text-[#244976]"
                   >
-                    info@park.com.sa
+                    {contact.email}
                   </a>
                 </div>
               </div>
