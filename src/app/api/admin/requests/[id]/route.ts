@@ -76,7 +76,23 @@ export async function DELETE(
 
     const adminService = createAdminServiceClient();
 
-    const rateRes = await checkAdminWriteRateLimit(admin.id, adminService);
+    const [
+      rateRes,
+      { data: currentReq, error: fetchError },
+      { data: attachmentsData },
+    ] = await Promise.all([
+      checkAdminWriteRateLimit(admin.id, adminService),
+      adminService
+        .from("service_requests")
+        .select("id, request_number, customer_name, service_category, status, archived_at")
+        .eq("id", id)
+        .maybeSingle(),
+      adminService
+        .from("request_attachments")
+        .select("storage_path")
+        .eq("request_id", id),
+    ]);
+
     if (!rateRes.allowed) {
       return NextResponse.json(
         {
@@ -89,12 +105,6 @@ export async function DELETE(
         }
       );
     }
-
-    const { data: currentReq, error: fetchError } = await adminService
-      .from("service_requests")
-      .select("id, request_number, customer_name, service_category, status, archived_at")
-      .eq("id", id)
-      .maybeSingle();
 
     if (fetchError) {
       if (isSchemaMissingError(fetchError)) {
@@ -136,11 +146,6 @@ export async function DELETE(
     }
 
     // Collect retained Storage paths before deletion for audit trace (no Storage deletion in Phase B)
-    const { data: attachmentsData } = await adminService
-      .from("request_attachments")
-      .select("storage_path")
-      .eq("request_id", id);
-
     const retainedStoragePaths = (attachmentsData || [])
       .map((item) => item.storage_path)
       .filter((p): p is string => typeof p === "string" && p.length > 0);

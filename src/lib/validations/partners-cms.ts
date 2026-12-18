@@ -506,6 +506,53 @@ export interface AdminPartnerItem {
   updatedByEmail: string | null;
 }
 
+export interface AdminPartnerListItem {
+  id: string;
+  groupType: PartnerGroupType;
+  originStatus: AdminPartnerOriginStatus;
+  updatedAt: string | null;
+  nameAr: string;
+  nameEn: string;
+  subtitleAr: string;
+  searchText: string;
+  logo: string;
+  monogram: string;
+}
+
+export function toAdminPartnerListItem(
+  item: AdminPartnerItem
+): AdminPartnerListItem {
+  const names = getAdminPartnerDisplayName(item.groupType, item.record);
+  const rec = item.record as unknown as Record<string, unknown>;
+  const logo = typeof rec.logo === "string" ? rec.logo : "";
+  const monogram = typeof rec.monogram === "string" ? rec.monogram : "";
+  const subtitleAr =
+    typeof rec.roleAr === "string"
+      ? rec.roleAr
+      : typeof rec.categoryAr === "string"
+        ? rec.categoryAr
+        : "";
+  const catOrRole = [
+    typeof rec.categoryAr === "string" ? rec.categoryAr : "",
+    typeof rec.categoryEn === "string" ? rec.categoryEn : "",
+    typeof rec.roleAr === "string" ? rec.roleAr : "",
+    typeof rec.roleEn === "string" ? rec.roleEn : "",
+  ].join(" ");
+
+  return {
+    id: item.id,
+    groupType: item.groupType,
+    originStatus: item.originStatus,
+    updatedAt: item.updatedAt,
+    nameAr: names.ar,
+    nameEn: names.en,
+    subtitleAr,
+    searchText: `${item.id} ${names.ar} ${names.en} ${catOrRole}`.toLowerCase(),
+    logo,
+    monogram,
+  };
+}
+
 export function entityRecordToFormPayload(
   groupType: PartnerGroupType,
   record: AnyPartnerEntityRecord
@@ -835,5 +882,94 @@ export function mergePartnersDirectoryWithDbRows(
       ...e.adminList,
       ...k.adminList,
     ],
+  };
+}
+
+/**
+ * Pure single-record merger matching mergePartnersDirectoryWithDbRows semantics
+ * without instantiating or merging the full directory.
+ */
+export function mergeSinglePartnerWithDbRow(
+  baseMatch: {
+    groupType: PartnerGroupType;
+    record: AnyPartnerEntityRecord;
+  } | null,
+  dbRow: SitePartnerDbRow | null
+): AdminPartnerItem | null {
+  if (baseMatch) {
+    if (!dbRow || dbRow.group_type !== baseMatch.groupType) {
+      return {
+        id: baseMatch.record.id,
+        groupType: baseMatch.groupType,
+        record: baseMatch.record,
+        baseRecord: baseMatch.record,
+        originStatus: "original",
+        updatedAt: null,
+        updatedByEmail: null,
+      };
+    }
+
+    if (dbRow.record_type === "hidden") {
+      return {
+        id: baseMatch.record.id,
+        groupType: baseMatch.groupType,
+        record: baseMatch.record,
+        baseRecord: baseMatch.record,
+        originStatus: "hidden",
+        updatedAt: dbRow.updated_at || null,
+        updatedByEmail: dbRow.updated_by_email ?? null,
+      };
+    }
+
+    if (dbRow.record_type === "override") {
+      const merged =
+        hydrateStoredPartnerRecord(
+          dbRow.entity_data,
+          baseMatch.groupType,
+          baseMatch.record.id
+        ) ?? baseMatch.record;
+      return {
+        id: baseMatch.record.id,
+        groupType: baseMatch.groupType,
+        record: merged,
+        baseRecord: baseMatch.record,
+        originStatus: "override",
+        updatedAt: dbRow.updated_at || null,
+        updatedByEmail: dbRow.updated_by_email ?? null,
+      };
+    }
+
+    return {
+      id: baseMatch.record.id,
+      groupType: baseMatch.groupType,
+      record: baseMatch.record,
+      baseRecord: baseMatch.record,
+      originStatus: "original",
+      updatedAt: null,
+      updatedByEmail: null,
+    };
+  }
+
+  if (!dbRow || dbRow.record_type !== "custom") {
+    return null;
+  }
+
+  const customRecord = hydrateStoredPartnerRecord(
+    dbRow.entity_data,
+    dbRow.group_type,
+    dbRow.partner_key
+  );
+  if (!customRecord) {
+    return null;
+  }
+
+  return {
+    id: dbRow.partner_key,
+    groupType: dbRow.group_type,
+    record: customRecord,
+    baseRecord: null,
+    originStatus: "custom",
+    updatedAt: dbRow.updated_at || null,
+    updatedByEmail: dbRow.updated_by_email ?? null,
   };
 }

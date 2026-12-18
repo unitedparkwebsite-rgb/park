@@ -2,8 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { AlertTriangle, ChevronLeft } from "lucide-react";
 import { requireAdmin } from "@/lib/supabase/admin-auth";
-import { getDashboardStats } from "@/lib/supabase/admin-queries";
-import { getDashboardInsights } from "@/lib/supabase/admin-dashboard-insights";
+import { getDashboardData } from "@/lib/supabase/admin-dashboard-insights";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { DashboardKpiGrid } from "@/components/admin/DashboardKpiGrid";
 import { SectorDonutChart } from "@/components/admin/SectorDonutChart";
@@ -20,10 +19,7 @@ export const metadata: Metadata = {
 
 export default async function AdminDashboardPage() {
   const admin = await requireAdmin();
-  const [stats, insights] = await Promise.all([
-    getDashboardStats(),
-    getDashboardInsights(),
-  ]);
+  const { stats, insights } = await getDashboardData(admin);
 
   return (
     <div>

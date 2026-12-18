@@ -347,12 +347,12 @@ export function ArticlesListManager({
                           <span className="font-mono" dir="ltr">
                             /{art.slug}
                           </span>
-                          {art.titleAr && art.contentAr && (
+                          {art.titleAr && (
                             <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
                               عربي
                             </span>
                           )}
-                          {art.titleEn && art.contentEn && (
+                          {art.titleEn && (
                             <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold font-mono">
                               EN
                             </span>

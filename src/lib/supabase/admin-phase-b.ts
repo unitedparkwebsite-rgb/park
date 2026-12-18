@@ -280,45 +280,61 @@ export async function getRequestInternalNotes(requestId: string): Promise<{
 
 /**
  * Read-only query: fetch request counts for quick filter chips on /admin/requests.
+ * Uses parallel head: true count queries instead of scanning all rows.
  * Falls back cleanly when archived_at column has not been added yet.
  */
-export async function getRequestsTabCounts(): Promise<RequestsTabCounts> {
-  const adminService = createAdminServiceClient();
+export async function getRequestsTabCounts(
+  clientOverride?: SupabaseClient
+): Promise<RequestsTabCounts> {
+  const adminService = clientOverride ?? createAdminServiceClient();
 
-  const { data, error } = await adminService
-    .from("service_requests")
-    .select("status, archived_at");
+  const [allRes, newRes, inProgressRes, completedRes, archivedRes] =
+    await Promise.all([
+      adminService
+        .from("service_requests")
+        .select("id", { count: "exact", head: true })
+        .is("archived_at", null),
+      adminService
+        .from("service_requests")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "new")
+        .is("archived_at", null),
+      adminService
+        .from("service_requests")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "in_progress")
+        .is("archived_at", null),
+      adminService
+        .from("service_requests")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "completed")
+        .is("archived_at", null),
+      adminService
+        .from("service_requests")
+        .select("id", { count: "exact", head: true })
+        .not("archived_at", "is", null),
+    ]);
 
-  if (!error && data) {
-    let all = 0;
-    let newCount = 0;
-    let inProgressCount = 0;
-    let completedCount = 0;
-    let archivedCount = 0;
+  const firstError =
+    allRes.error ||
+    newRes.error ||
+    inProgressRes.error ||
+    completedRes.error ||
+    archivedRes.error;
 
-    for (const row of data as Array<{ status: string; archived_at?: string | null }>) {
-      if (row.archived_at) {
-        archivedCount++;
-        continue;
-      }
-      all++;
-      if (row.status === "new") newCount++;
-      else if (row.status === "in_progress") inProgressCount++;
-      else if (row.status === "completed") completedCount++;
-    }
-
+  if (!firstError) {
     return {
-      all,
-      newCount,
-      inProgressCount,
-      completedCount,
-      archivedCount,
+      all: allRes.count ?? 0,
+      newCount: newRes.count ?? 0,
+      inProgressCount: inProgressRes.count ?? 0,
+      completedCount: completedRes.count ?? 0,
+      archivedCount: archivedRes.count ?? 0,
       archiveSupported: true,
     };
   }
 
-  if (error && !isSchemaMissingError(error)) {
-    console.error("[getRequestsTabCounts Error]:", error);
+  if (!isSchemaMissingError(firstError)) {
+    console.error("[getRequestsTabCounts Error]:", firstError);
     return {
       all: 0,
       newCount: 0,
@@ -330,12 +346,28 @@ export async function getRequestsTabCounts(): Promise<RequestsTabCounts> {
   }
 
   // Fallback before admin_phase_b.sql has been executed
-  const fallback = await adminService
-    .from("service_requests")
-    .select("status");
+  const [fbAll, fbNew, fbInProgress, fbCompleted] = await Promise.all([
+    adminService
+      .from("service_requests")
+      .select("id", { count: "exact", head: true }),
+    adminService
+      .from("service_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "new"),
+    adminService
+      .from("service_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "in_progress"),
+    adminService
+      .from("service_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "completed"),
+  ]);
 
-  if (fallback.error || !fallback.data) {
-    console.error("[getRequestsTabCounts Fallback Error]:", fallback.error);
+  const fbError =
+    fbAll.error || fbNew.error || fbInProgress.error || fbCompleted.error;
+  if (fbError) {
+    console.error("[getRequestsTabCounts Fallback Error]:", fbError);
     return {
       all: 0,
       newCount: 0,
@@ -346,23 +378,11 @@ export async function getRequestsTabCounts(): Promise<RequestsTabCounts> {
     };
   }
 
-  let all = 0;
-  let newCount = 0;
-  let inProgressCount = 0;
-  let completedCount = 0;
-
-  for (const row of fallback.data as Array<{ status: string }>) {
-    all++;
-    if (row.status === "new") newCount++;
-    else if (row.status === "in_progress") inProgressCount++;
-    else if (row.status === "completed") completedCount++;
-  }
-
   return {
-    all,
-    newCount,
-    inProgressCount,
-    completedCount,
+    all: fbAll.count ?? 0,
+    newCount: fbNew.count ?? 0,
+    inProgressCount: fbInProgress.count ?? 0,
+    completedCount: fbCompleted.count ?? 0,
     archivedCount: 0,
     archiveSupported: false,
   };

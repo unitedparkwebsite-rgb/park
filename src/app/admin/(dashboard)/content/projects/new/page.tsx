@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/supabase/admin-auth";
-import { getAdminProjectsState } from "@/lib/supabase/projects";
+import { getAdminProjectCodesSummary } from "@/lib/supabase/projects";
 import { getNextAvailableProjectCode } from "@/lib/validations/projects-cms";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { ProjectEditorForm } from "@/components/admin/ProjectEditorForm";
@@ -19,10 +19,8 @@ export default async function AdminNewProjectPage() {
     redirect("/admin/content/projects");
   }
 
-  const state = await getAdminProjectsState();
-  const suggestedCode = getNextAvailableProjectCode(
-    state.items.map((i) => i.project.code)
-  );
+  const codeSummary = await getAdminProjectCodesSummary();
+  const suggestedCode = getNextAvailableProjectCode(codeSummary.codes);
 
   return (
     <div>
@@ -37,7 +35,7 @@ export default async function AdminNewProjectPage() {
           initialProject={null}
           originStatus="custom"
           suggestedCode={suggestedCode}
-          supported={state.supported}
+          supported={codeSummary.supported}
           userRole={admin.role}
         />
       </div>

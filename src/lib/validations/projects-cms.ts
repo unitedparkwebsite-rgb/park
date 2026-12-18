@@ -1,16 +1,18 @@
 import { z } from "zod";
+import type {
+  ApplicationCategory,
+  CityKey,
+  ProjectImageAsset,
+  ProjectRecord,
+  ProjectSectorCategory,
+  WorkScopeCategory,
+} from "@/data/projects";
 import {
   APPLICATION_LABELS,
   CITY_LABELS,
   SECTOR_CATEGORY_LABELS,
   WORK_SCOPE_LABELS,
-  type ApplicationCategory,
-  type CityKey,
-  type ProjectImageAsset,
-  type ProjectRecord,
-  type ProjectSectorCategory,
-  type WorkScopeCategory,
-} from "@/data/projects";
+} from "@/lib/validations/project-labels";
 import { generateArticleSlug, makeUniqueSlug } from "@/lib/validations/articles";
 
 export const PROJECT_CODE_REGEX = /^PRJ-[0-9]{2,4}$/;
@@ -40,6 +42,38 @@ export interface AdminProjectItem {
   originStatus: AdminProjectOriginStatus;
   updatedAt: string | null;
   updatedByEmail: string | null;
+}
+
+export interface AdminProjectListItem {
+  code: string;
+  slug: string;
+  nameAr: string;
+  nameEn: string;
+  cityKey: CityKey;
+  locationAr: string;
+  locationEn: string;
+  sectorCategory: ProjectSectorCategory;
+  featured: boolean;
+  originStatus: AdminProjectOriginStatus;
+  updatedAt: string | null;
+}
+
+export function toAdminProjectListItem(
+  item: AdminProjectItem
+): AdminProjectListItem {
+  return {
+    code: item.project.code,
+    slug: item.project.slug,
+    nameAr: item.project.nameAr,
+    nameEn: item.project.nameEn,
+    cityKey: item.project.cityKey,
+    locationAr: item.project.locationAr,
+    locationEn: item.project.locationEn,
+    sectorCategory: item.project.sectorCategory,
+    featured: item.project.featured,
+    originStatus: item.originStatus,
+    updatedAt: item.updatedAt,
+  };
 }
 
 export const CITY_KEYS = Object.keys(CITY_LABELS) as [CityKey, ...CityKey[]];

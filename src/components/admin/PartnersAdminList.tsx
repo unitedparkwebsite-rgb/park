@@ -25,9 +25,8 @@ import {
 import {
   PARTNER_GROUP_META,
   PARTNER_GROUP_TYPES,
-  getAdminPartnerDisplayName,
   resolvePartnerImageSrc,
-  type AdminPartnerItem,
+  type AdminPartnerListItem,
   type AdminPartnerOriginStatus,
   type PartnerGroupType,
 } from "@/lib/validations/partners-cms";
@@ -68,7 +67,7 @@ export function PartnersAdminList({
   groupCounts,
   canEdit,
 }: {
-  initialItems: AdminPartnerItem[];
+  initialItems: AdminPartnerListItem[];
   supported: boolean;
   totalPublicCount: number;
   originalCount: number;
@@ -95,11 +94,11 @@ export function PartnersAdminList({
     text: string;
   } | null>(null);
 
-  const [deleteTarget, setDeleteTarget] = useState<AdminPartnerItem | null>(
+  const [deleteTarget, setDeleteTarget] = useState<AdminPartnerListItem | null>(
     null
   );
   const [confirmDeleteId, setConfirmDeleteId] = useState("");
-  const [restoreTarget, setRestoreTarget] = useState<AdminPartnerItem | null>(
+  const [restoreTarget, setRestoreTarget] = useState<AdminPartnerListItem | null>(
     null
   );
 
@@ -111,22 +110,12 @@ export function PartnersAdminList({
       if (statusFilter !== "all" && item.originStatus !== statusFilter)
         return false;
       if (!q) return true;
-
-      const names = getAdminPartnerDisplayName(item.groupType, item.record);
-      const rec = item.record as unknown as Record<string, unknown>;
-      const catOrRole = [
-        typeof rec.categoryAr === "string" ? rec.categoryAr : "",
-        typeof rec.categoryEn === "string" ? rec.categoryEn : "",
-        typeof rec.roleAr === "string" ? rec.roleAr : "",
-        typeof rec.roleEn === "string" ? rec.roleEn : "",
-      ].join(" ");
-      const hay = `${item.id} ${names.ar} ${names.en} ${catOrRole}`.toLowerCase();
-      return hay.includes(q);
+      return item.searchText.includes(q);
     });
   }, [initialItems, activeGroup, statusFilter, q]);
 
   async function handleVisibilityAction(
-    item: AdminPartnerItem,
+    item: AdminPartnerListItem,
     action: "hide" | "restore"
   ) {
     setBusyId(item.id);
@@ -464,21 +453,9 @@ export function PartnersAdminList({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredItems.map((item) => {
-            const names = getAdminPartnerDisplayName(
-              item.groupType,
-              item.record
-            );
-            const rec = item.record as unknown as Record<string, unknown>;
-            const rawLogo = typeof rec.logo === "string" ? rec.logo : "";
-            const resolvedLogo = resolvePartnerImageSrc(rawLogo);
-            const monogram =
-              typeof rec.monogram === "string" ? rec.monogram : "";
-            const subtitleAr =
-              typeof rec.roleAr === "string"
-                ? rec.roleAr
-                : typeof rec.categoryAr === "string"
-                  ? rec.categoryAr
-                  : "";
+            const resolvedLogo = resolvePartnerImageSrc(item.logo);
+            const monogram = item.monogram;
+            const subtitleAr = item.subtitleAr;
             const statusMeta = STATUS_BADGE_MAP[item.originStatus];
             const isBusy = busyId === item.id;
 
@@ -511,7 +488,7 @@ export function PartnersAdminList({
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={resolvedLogo.src}
-                          alt={names.ar}
+                          alt={item.nameAr}
                           className="max-h-full max-w-full object-contain"
                         />
                       ) : (
@@ -526,13 +503,13 @@ export function PartnersAdminList({
 
                     <div className="min-w-0 flex-1">
                       <h3 className="text-sm font-bold text-[#0F2036] line-clamp-2 leading-snug">
-                        {names.ar}
+                        {item.nameAr}
                       </h3>
                       <p
                         dir="ltr"
                         className="mt-0.5 text-xs text-slate-600 truncate text-right"
                       >
-                        {names.en}
+                        {item.nameEn}
                       </p>
                     </div>
                   </div>
@@ -649,14 +626,7 @@ export function PartnersAdminList({
             </h3>
             <p className="text-xs text-slate-600 leading-relaxed">
               سيتم حذف التعديلات المحفوظة على{" "}
-              <strong className="text-[#0F2036]">
-                {
-                  getAdminPartnerDisplayName(
-                    restoreTarget.groupType,
-                    restoreTarget.record
-                  ).ar
-                }
-              </strong>{" "}
+              <strong className="text-[#0F2036]">{restoreTarget.nameAr}</strong>{" "}
               والعودة إلى البيانات الأصلية المخزنة في الكود.
             </p>
             <div className="flex items-center justify-end gap-2 pt-2">
@@ -700,15 +670,8 @@ export function PartnersAdminList({
             </div>
             <p className="text-xs text-slate-700 leading-relaxed">
               هذا الإجراء نهائي ولا يمكن التراجع عنه. لحذف السجل{" "}
-              <strong>
-                {
-                  getAdminPartnerDisplayName(
-                    deleteTarget.groupType,
-                    deleteTarget.record
-                  ).ar
-                }
-              </strong>
-              ، اكتب المعرّف التالي للتأكيد:
+              <strong>{deleteTarget.nameAr}</strong>، اكتب المعرّف التالي
+              للتأكيد:
             </p>
             <div
               dir="ltr"

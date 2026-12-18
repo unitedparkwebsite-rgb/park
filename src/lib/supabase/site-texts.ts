@@ -2,6 +2,8 @@ import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { createAdminServiceClient } from "@/lib/supabase/server-ssr";
 import { isSchemaMissingError } from "@/lib/supabase/admin-phase-b";
 import {
+  SITE_TEXT_DEFINITION_MAP,
+  SITE_TEXT_REGISTRY,
   getDefaultSiteTextsMap,
   mergeSiteTextsWithDbRows,
   type AdminSiteTextItem,
@@ -169,12 +171,56 @@ export async function getAdminSiteTextsSummary(): Promise<{
   customizedCount: number;
   latestUpdatedAt: string | null;
 }> {
-  const state = await getAdminSiteTextsState();
+  const totalCount = SITE_TEXT_REGISTRY.length;
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !process.env.SUPABASE_SERVICE_ROLE_KEY
+  ) {
+    return {
+      supported: false,
+      totalCount,
+      customizedCount: 0,
+      latestUpdatedAt: null,
+    };
+  }
+
+  const adminService = createAdminServiceClient();
+  const { data, error } = await adminService
+    .from("site_texts")
+    .select("key, updated_at")
+    .order("updated_at", { ascending: false });
+
+  const supported = !error || !isSiteTextsSchemaMissingError(error);
+  if (!supported || error || !Array.isArray(data)) {
+    return {
+      supported,
+      totalCount,
+      customizedCount: 0,
+      latestUpdatedAt: null,
+    };
+  }
+
+  const seenKeys = new Set<string>();
+  let latestUpdatedAt: string | null = null;
+  for (const row of data as Array<{ key?: unknown; updated_at?: unknown }>) {
+    if (typeof row.key !== "string" || !SITE_TEXT_DEFINITION_MAP.has(row.key)) {
+      continue;
+    }
+    seenKeys.add(row.key);
+    if (
+      typeof row.updated_at === "string" &&
+      row.updated_at &&
+      (!latestUpdatedAt || row.updated_at > latestUpdatedAt)
+    ) {
+      latestUpdatedAt = row.updated_at;
+    }
+  }
+
   return {
-    supported: state.supported,
-    totalCount: state.totalCount,
-    customizedCount: state.customizedCount,
-    latestUpdatedAt: state.latestUpdatedAt,
+    supported: true,
+    totalCount,
+    customizedCount: seenKeys.size,
+    latestUpdatedAt,
   };
 }
 
@@ -188,28 +234,9 @@ export function revalidateSiteTextsCache(): void {
     console.warn("[revalidateTag site_texts Warning]:", err);
   }
 
-  const paths: Array<[string, "layout" | "page"]> = [
-    ["/ar", "layout"],
-    ["/en", "layout"],
-    ["/ar", "page"],
-    ["/en", "page"],
-    ["/ar/about", "page"],
-    ["/en/about", "page"],
-    ["/ar/businesses", "page"],
-    ["/en/businesses", "page"],
-    ["/ar/partners", "page"],
-    ["/en/partners", "page"],
-    ["/ar/projects", "page"],
-    ["/en/projects", "page"],
-    ["/ar/contact", "page"],
-    ["/en/contact", "page"],
-  ];
-
-  for (const [path, type] of paths) {
-    try {
-      revalidatePath(path, type);
-    } catch (err) {
-      console.warn("[revalidatePath site_texts Warning]:", path, err);
-    }
+  try {
+    revalidatePath("/[locale]", "layout");
+  } catch (err) {
+    console.warn("[revalidatePath site_texts Warning]:", "/[locale]", err);
   }
 }

@@ -74,7 +74,15 @@ export async function PATCH(
 
     const adminService = createAdminServiceClient();
 
-    const rateRes = await checkAdminWriteRateLimit(admin.id, adminService);
+    const [rateRes, { data: currentReq, error: fetchError }] = await Promise.all([
+      checkAdminWriteRateLimit(admin.id, adminService),
+      adminService
+        .from("service_requests")
+        .select("id, request_number, archived_at")
+        .eq("id", id)
+        .maybeSingle(),
+    ]);
+
     if (!rateRes.allowed) {
       return NextResponse.json(
         {
@@ -87,12 +95,6 @@ export async function PATCH(
         }
       );
     }
-
-    const { data: currentReq, error: fetchError } = await adminService
-      .from("service_requests")
-      .select("id, request_number, archived_at")
-      .eq("id", id)
-      .maybeSingle();
 
     if (fetchError) {
       if (isSchemaMissingError(fetchError)) {

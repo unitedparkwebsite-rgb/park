@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/supabase/admin-auth";
 import { createAdminServiceClient } from "@/lib/supabase/server-ssr";
 import {
@@ -79,44 +79,51 @@ export async function PATCH(req: NextRequest) {
     const { orderedIds } = parsed.data;
     const nowIso = new Date().toISOString();
 
-    for (let index = 0; index < orderedIds.length; index++) {
-      const id = orderedIds[index];
-      const { error } = await adminService
-        .from("site_social_links")
-        .update({ sort_order: index, updated_at: nowIso })
-        .eq("id", id);
+    const updateResults = await Promise.all(
+      orderedIds.map((id, index) =>
+        adminService
+          .from("site_social_links")
+          .update({ sort_order: index, updated_at: nowIso })
+          .eq("id", id)
+      )
+    );
 
-      if (error) {
-        if (isSchemaMissingError(error)) {
-          return NextResponse.json(
-            {
-              success: false,
-              code: "MIGRATION_REQUIRED",
-              message: PHASE_B_MIGRATION_REQUIRED_MESSAGE,
-            },
-            { status: 503 }
-          );
-        }
-        console.error("[Social Reorder Error]:", error);
+    const firstError = updateResults.find((r) => r.error)?.error;
+    if (firstError) {
+      if (isSchemaMissingError(firstError)) {
         return NextResponse.json(
-          { success: false, message: "تعذر حفظ الترتيب الجديد للروابط" },
-          { status: 500 }
+          {
+            success: false,
+            code: "MIGRATION_REQUIRED",
+            message: PHASE_B_MIGRATION_REQUIRED_MESSAGE,
+          },
+          { status: 503 }
         );
       }
+      console.error("[Social Reorder Error]:", firstError);
+      return NextResponse.json(
+        { success: false, message: "تعذر حفظ الترتيب الجديد للروابط" },
+        { status: 500 }
+      );
     }
 
-    await recordAdminAuditLog(adminService, {
-      actorEmail: admin.email,
-      actorRole: admin.role,
-      action: "content_social_reordered",
-      requestId: null,
-      requestRef: "site_content:social",
-      details: {
-        ordered_ids: orderedIds,
-      },
+    after(async () => {
+      try {
+        await recordAdminAuditLog(adminService, {
+          actorEmail: admin.email,
+          actorRole: admin.role,
+          action: "content_social_reordered",
+          requestId: null,
+          requestRef: "site_content:social",
+          details: {
+            ordered_ids: orderedIds,
+          },
+        });
+      } catch (err) {
+        console.warn("[Social Reorder Audit after() Error]:", err);
+      }
+      revalidateSiteContentCache();
     });
-
-    revalidateSiteContentCache();
 
     return NextResponse.json({
       success: true,

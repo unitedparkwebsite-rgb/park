@@ -438,7 +438,9 @@ export async function getAdminArticlesList(params?: {
       .order("name_ar", { ascending: true }),
     adminService
       .from("articles")
-      .select("*")
+      .select(
+        "id, slug, status, category_id, cover_image_url, title_ar, title_en, published_at, created_at, updated_at, created_by_email, updated_by_email"
+      )
       .order("updated_at", { ascending: false }),
   ]);
 
@@ -644,10 +646,7 @@ export function revalidateArticlesCache(slugs: string[] = []): void {
   }
 
   const paths: Array<[string, "layout" | "page"]> = [
-    ["/ar", "layout"],
-    ["/en", "layout"],
-    ["/ar/articles", "page"],
-    ["/en/articles", "page"],
+    ["/[locale]", "layout"],
     ["/sitemap.xml", "page"],
   ];
 

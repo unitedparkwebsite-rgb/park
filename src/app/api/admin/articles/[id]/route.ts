@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/supabase/admin-auth";
 import { createAdminServiceClient } from "@/lib/supabase/server-ssr";
 import {
@@ -131,8 +131,27 @@ export async function PUT(
       );
     }
 
+    const data = parsed.data;
     const adminService = createAdminServiceClient();
-    const rateRes = await checkAdminWriteRateLimit(admin.id, adminService);
+    const [
+      rateRes,
+      { data: currentRow, error: fetchError },
+      { data: conflictRow },
+    ] = await Promise.all([
+      checkAdminWriteRateLimit(admin.id, adminService),
+      adminService
+        .from("articles")
+        .select("id, slug, status, published_at")
+        .eq("id", id)
+        .maybeSingle(),
+      adminService
+        .from("articles")
+        .select("id")
+        .eq("slug", data.slug)
+        .neq("id", id)
+        .maybeSingle(),
+    ]);
+
     if (!rateRes.allowed) {
       return NextResponse.json(
         {
@@ -145,12 +164,6 @@ export async function PUT(
         }
       );
     }
-
-    const { data: currentRow, error: fetchError } = await adminService
-      .from("articles")
-      .select("id, slug, status, published_at")
-      .eq("id", id)
-      .maybeSingle();
 
     if (fetchError) {
       if (isArticlesSchemaMissingError(fetchError)) {
@@ -175,15 +188,6 @@ export async function PUT(
         { status: 404 }
       );
     }
-
-    const data = parsed.data;
-    // Ensure slug uniqueness among other articles
-    const { data: conflictRow } = await adminService
-      .from("articles")
-      .select("id")
-      .eq("slug", data.slug)
-      .neq("id", id)
-      .maybeSingle();
 
     if (conflictRow) {
       return NextResponse.json(
@@ -239,35 +243,44 @@ export async function PUT(
     }
 
     const prevStatus = currentRow.status === "published" ? "published" : "draft";
-    await recordAdminAuditLog(adminService, {
-      actorEmail: admin.email,
-      actorRole: admin.role,
-      action: "article_updated",
-      requestId: null,
-      requestRef: `article:${data.slug}`,
-      details: {
-        article_id: id,
-        old_slug: currentRow.slug,
-        new_slug: data.slug,
-        status: data.status,
-      },
-    });
-
-    if (prevStatus !== data.status) {
-      await recordAdminAuditLog(adminService, {
+    const auditTasks = [
+      recordAdminAuditLog(adminService, {
         actorEmail: admin.email,
         actorRole: admin.role,
-        action:
-          data.status === "published"
-            ? "article_published"
-            : "article_unpublished",
+        action: "article_updated",
         requestId: null,
         requestRef: `article:${data.slug}`,
-        details: { article_id: id, slug: data.slug },
-      });
+        details: {
+          article_id: id,
+          old_slug: currentRow.slug,
+          new_slug: data.slug,
+          status: data.status,
+        },
+      }),
+    ];
+
+    if (prevStatus !== data.status) {
+      auditTasks.push(
+        recordAdminAuditLog(adminService, {
+          actorEmail: admin.email,
+          actorRole: admin.role,
+          action:
+            data.status === "published"
+              ? "article_published"
+              : "article_unpublished",
+          requestId: null,
+          requestRef: `article:${data.slug}`,
+          details: { article_id: id, slug: data.slug },
+        })
+      );
     }
 
-    revalidateArticlesCache([String(currentRow.slug || ""), data.slug]);
+    await Promise.all(auditTasks);
+
+    const affectedSlugs = [String(currentRow.slug || ""), data.slug];
+    after(() => {
+      revalidateArticlesCache(affectedSlugs);
+    });
 
     return NextResponse.json({
       success: true,
@@ -339,7 +352,15 @@ export async function PATCH(
     }
 
     const adminService = createAdminServiceClient();
-    const rateRes = await checkAdminWriteRateLimit(admin.id, adminService);
+    const [rateRes, { data: currentRow, error: fetchError }] = await Promise.all([
+      checkAdminWriteRateLimit(admin.id, adminService),
+      adminService
+        .from("articles")
+        .select("id, slug, status, title_ar, title_en, content_ar, content_en, published_at")
+        .eq("id", id)
+        .maybeSingle(),
+    ]);
+
     if (!rateRes.allowed) {
       return NextResponse.json(
         {
@@ -352,12 +373,6 @@ export async function PATCH(
         }
       );
     }
-
-    const { data: currentRow, error: fetchError } = await adminService
-      .from("articles")
-      .select("id, slug, status, title_ar, title_en, content_ar, content_en, published_at")
-      .eq("id", id)
-      .maybeSingle();
 
     if (fetchError) {
       if (isArticlesSchemaMissingError(fetchError)) {
@@ -444,7 +459,9 @@ export async function PATCH(
       details: { article_id: id, slug },
     });
 
-    revalidateArticlesCache([slug]);
+    after(() => {
+      revalidateArticlesCache([slug]);
+    });
 
     return NextResponse.json({
       success: true,
@@ -502,7 +519,16 @@ export async function DELETE(
     }
 
     const adminService = createAdminServiceClient();
-    const rateRes = await checkAdminWriteRateLimit(admin.id, adminService);
+    const [rateRes, { data: existingRow, error: fetchError }] =
+      await Promise.all([
+        checkAdminWriteRateLimit(admin.id, adminService),
+        adminService
+          .from("articles")
+          .select("id, slug, title_ar, title_en")
+          .eq("id", id)
+          .maybeSingle(),
+      ]);
+
     if (!rateRes.allowed) {
       return NextResponse.json(
         {
@@ -515,12 +541,6 @@ export async function DELETE(
         }
       );
     }
-
-    const { data: existingRow, error: fetchError } = await adminService
-      .from("articles")
-      .select("id, slug, title_ar, title_en")
-      .eq("id", id)
-      .maybeSingle();
 
     if (fetchError) {
       if (isArticlesSchemaMissingError(fetchError)) {
@@ -574,7 +594,9 @@ export async function DELETE(
       },
     });
 
-    revalidateArticlesCache([slug]);
+    after(() => {
+      revalidateArticlesCache([slug]);
+    });
 
     return NextResponse.json({
       success: true,

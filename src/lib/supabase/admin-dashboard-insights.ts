@@ -1,6 +1,25 @@
-import { getAuthenticatedAdmin } from "@/lib/supabase/admin-auth";
+import { getAuthenticatedAdmin, type AdminUser } from "@/lib/supabase/admin-auth";
+import type { DashboardStats } from "@/lib/supabase/admin-queries";
 import { createAdminServiceClient } from "@/lib/supabase/server-ssr";
 import { isSchemaMissingError } from "@/lib/supabase/admin-phase-b";
+
+export interface DashboardRequestSummaryRow {
+  id: string;
+  request_number: string;
+  customer_name: string;
+  company_name?: string | null;
+  service_category: string;
+  status: string;
+  created_at: string;
+}
+
+export interface DashboardStatusLogRow {
+  id: string;
+  request_id: string;
+  previous_status: string;
+  new_status: string;
+  created_at: string;
+}
 
 export interface WeekDelta {
   hasComparison: boolean;
@@ -87,6 +106,17 @@ function computeWeekDelta(series14: number[]): WeekDelta {
   };
 }
 
+function createEmptyStats(): DashboardStats {
+  return {
+    total: 0,
+    newCount: 0,
+    inProgressCount: 0,
+    completedCount: 0,
+    sectors: { pumps: 0, contracting: 0, realEstate: 0 },
+    recentRequests: [],
+  };
+}
+
 function createEmptyInsights(nowMs: number): DashboardInsights {
   const dates = buildLast14DayKeys(nowMs);
   const emptySeries = new Array<number>(14).fill(0);
@@ -118,58 +148,27 @@ function createEmptyInsights(nowMs: number): DashboardInsights {
   };
 }
 
+const SPARKLINE_LOOKBACK_WINDOW_MS = 15 * 86_400_000;
+
 /**
- * Read-only analytics query for the admin dashboard (SELECT only).
- * Computes 14-day sparklines, week-over-week trends, overdue count (>24h),
- * and recent timeline events strictly from existing PostgreSQL rows.
+ * Pure deterministic dashboard stats & insights computation from service_requests
+ * (ordered newest first) and recent request_status_logs.
  */
-export async function getDashboardInsights(): Promise<DashboardInsights> {
-  const nowMs = Date.now();
-  const admin = await getAuthenticatedAdmin();
-  if (!admin) {
-    return createEmptyInsights(nowMs);
-  }
-
-  const adminService = createAdminServiceClient();
-
-  const [initialRequestsRes, logsRes] = await Promise.all([
-    adminService
-      .from("service_requests")
-      .select(
-        "id, request_number, customer_name, company_name, service_category, status, created_at, updated_at"
-      )
-      .is("archived_at", null)
-      .order("created_at", { ascending: false }),
-    adminService
-      .from("request_status_logs")
-      .select(
-        "id, request_id, previous_status, new_status, changed_by_email, notes, created_at"
-      )
-      .order("created_at", { ascending: false })
-      .limit(8),
-  ]);
-
-  let requestsRes = initialRequestsRes;
-  if (requestsRes.error && isSchemaMissingError(requestsRes.error)) {
-    requestsRes = await adminService
-      .from("service_requests")
-      .select(
-        "id, request_number, customer_name, company_name, service_category, status, created_at, updated_at"
-      )
-      .order("created_at", { ascending: false });
-  }
-
-  if (requestsRes.error || !requestsRes.data) {
-    console.error("[DashboardInsights Requests Error]:", requestsRes.error);
-    return createEmptyInsights(nowMs);
-  }
-
-  const requests = requestsRes.data;
-  const logs = logsRes.error || !logsRes.data ? [] : logsRes.data;
-
+export function computeDashboardDataFromRows(
+  requests: readonly DashboardRequestSummaryRow[],
+  logs: readonly DashboardStatusLogRow[],
+  nowMs: number = Date.now()
+): { stats: DashboardStats; insights: DashboardInsights } {
   const dayKeys = buildLast14DayKeys(nowMs);
   const dayIndex = new Map<string, number>();
   dayKeys.forEach((key, idx) => dayIndex.set(key, idx));
+
+  let newCount = 0;
+  let inProgressCount = 0;
+  let completedCount = 0;
+  let pumps = 0;
+  let contracting = 0;
+  let realEstate = 0;
 
   const totalSeries = new Array<number>(14).fill(0);
   const newSeries = new Array<number>(14).fill(0);
@@ -187,6 +186,14 @@ export async function getDashboardInsights(): Promise<DashboardInsights> {
   >();
 
   for (const req of requests) {
+    if (req.status === "new") newCount++;
+    else if (req.status === "in_progress") inProgressCount++;
+    else if (req.status === "completed") completedCount++;
+
+    if (req.service_category === "park-pumps") pumps++;
+    else if (req.service_category === "park-contracting") contracting++;
+    else if (req.service_category === "park-real-estate") realEstate++;
+
     requestMap.set(req.id, {
       request_number: req.request_number,
       customer_name: req.customer_name,
@@ -195,17 +202,20 @@ export async function getDashboardInsights(): Promise<DashboardInsights> {
 
     const createdMs = new Date(req.created_at).getTime();
     if (!Number.isNaN(createdMs)) {
-      if (req.status === "new" && nowMs - createdMs > 86_400_000) {
+      const ageMs = nowMs - createdMs;
+      if (req.status === "new" && ageMs > 86_400_000) {
         overdueNewCount++;
       }
 
-      const key = toRiyadhDayKey(new Date(createdMs));
-      const idx = dayIndex.get(key);
-      if (idx !== undefined) {
-        totalSeries[idx]++;
-        if (req.status === "new") newSeries[idx]++;
-        else if (req.status === "in_progress") inProgressSeries[idx]++;
-        else if (req.status === "completed") completedSeries[idx]++;
+      if (ageMs <= SPARKLINE_LOOKBACK_WINDOW_MS) {
+        const key = toRiyadhDayKey(new Date(createdMs));
+        const idx = dayIndex.get(key);
+        if (idx !== undefined) {
+          totalSeries[idx]++;
+          if (req.status === "new") newSeries[idx]++;
+          else if (req.status === "in_progress") inProgressSeries[idx]++;
+          else if (req.status === "completed") completedSeries[idx]++;
+        }
       }
     }
   }
@@ -246,21 +256,105 @@ export async function getDashboardInsights(): Promise<DashboardInsights> {
   );
 
   return {
-    sparklines: {
-      dates: dayKeys,
-      total: totalSeries,
-      new: newSeries,
-      inProgress: inProgressSeries,
-      completed: completedSeries,
+    stats: {
+      total: requests.length,
+      newCount,
+      inProgressCount,
+      completedCount,
+      sectors: { pumps, contracting, realEstate },
+      recentRequests: requests.slice(0, 5),
     },
-    weekDeltas: {
-      total: computeWeekDelta(totalSeries),
-      new: computeWeekDelta(newSeries),
-      inProgress: computeWeekDelta(inProgressSeries),
-      completed: computeWeekDelta(completedSeries),
+    insights: {
+      sparklines: {
+        dates: dayKeys,
+        total: totalSeries,
+        new: newSeries,
+        inProgress: inProgressSeries,
+        completed: completedSeries,
+      },
+      weekDeltas: {
+        total: computeWeekDelta(totalSeries),
+        new: computeWeekDelta(newSeries),
+        inProgress: computeWeekDelta(inProgressSeries),
+        completed: computeWeekDelta(completedSeries),
+      },
+      overdueNewCount,
+      recentActivity: events.slice(0, 6),
+      fetchedAt: new Date(nowMs).toISOString(),
     },
-    overdueNewCount,
-    recentActivity: events.slice(0, 6),
-    fetchedAt: new Date(nowMs).toISOString(),
   };
+}
+
+/**
+ * Unified read-only dashboard query (SELECT only).
+ * Fetches service_requests once (instead of scanning twice) along with the latest
+ * status logs in parallel, then computes both DashboardStats and DashboardInsights.
+ */
+export async function getDashboardData(
+  preloadedAdmin?: AdminUser | null
+): Promise<{ stats: DashboardStats; insights: DashboardInsights }> {
+  const nowMs = Date.now();
+  const admin =
+    preloadedAdmin !== undefined
+      ? preloadedAdmin
+      : await getAuthenticatedAdmin();
+  if (!admin) {
+    return {
+      stats: createEmptyStats(),
+      insights: createEmptyInsights(nowMs),
+    };
+  }
+
+  const adminService = createAdminServiceClient();
+
+  const [initialRequestsRes, logsRes] = await Promise.all([
+    adminService
+      .from("service_requests")
+      .select(
+        "id, request_number, customer_name, company_name, service_category, status, created_at"
+      )
+      .is("archived_at", null)
+      .order("created_at", { ascending: false }),
+    adminService
+      .from("request_status_logs")
+      .select("id, request_id, previous_status, new_status, created_at")
+      .order("created_at", { ascending: false })
+      .limit(8),
+  ]);
+
+  let requestsRes = initialRequestsRes;
+  if (requestsRes.error && isSchemaMissingError(requestsRes.error)) {
+    requestsRes = await adminService
+      .from("service_requests")
+      .select(
+        "id, request_number, customer_name, company_name, service_category, status, created_at"
+      )
+      .order("created_at", { ascending: false });
+  }
+
+  if (requestsRes.error || !requestsRes.data) {
+    console.error("[DashboardData Requests Error]:", requestsRes.error);
+    return {
+      stats: createEmptyStats(),
+      insights: createEmptyInsights(nowMs),
+    };
+  }
+
+  const requests = requestsRes.data as DashboardRequestSummaryRow[];
+  const logs =
+    logsRes.error || !logsRes.data
+      ? []
+      : (logsRes.data as DashboardStatusLogRow[]);
+
+  return computeDashboardDataFromRows(requests, logs, nowMs);
+}
+
+/**
+ * Read-only analytics query for the admin dashboard (SELECT only).
+ */
+export async function getDashboardInsights(
+  preloadedAdmin?: AdminUser | null
+): Promise<DashboardInsights> {
+  const { insights } = await getDashboardData(preloadedAdmin);
+  return insights;
 }

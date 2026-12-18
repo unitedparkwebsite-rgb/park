@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { PROJECTS } from "@/data/projects";
 import { getAuthenticatedAdmin } from "@/lib/supabase/admin-auth";
 import { createAdminServiceClient } from "@/lib/supabase/server-ssr";
@@ -114,7 +114,15 @@ export async function PUT(
       PROJECTS.find((p) => p.code.toUpperCase() === normalizedCode) ?? null;
 
     const adminService = createAdminServiceClient();
-    const rateRes = await checkAdminWriteRateLimit(admin.id, adminService);
+    const [rateRes, { data: existingRow, error: fetchErr }] = await Promise.all([
+      checkAdminWriteRateLimit(admin.id, adminService),
+      adminService
+        .from("site_projects")
+        .select("id, code, slug, record_type")
+        .eq("code", normalizedCode)
+        .maybeSingle(),
+    ]);
+
     if (!rateRes.allowed) {
       return NextResponse.json(
         {
@@ -127,12 +135,6 @@ export async function PUT(
         }
       );
     }
-
-    const { data: existingRow, error: fetchErr } = await adminService
-      .from("site_projects")
-      .select("id, code, slug, record_type")
-      .eq("code", normalizedCode)
-      .maybeSingle();
 
     if (fetchErr) {
       if (isProjectsSchemaMissingError(fetchErr)) {
@@ -231,7 +233,9 @@ export async function PUT(
       },
     });
 
-    revalidateProjectsCache([lockedSlug]);
+    after(() => {
+      revalidateProjectsCache([lockedSlug]);
+    });
 
     const updatedProject = buildProjectRecordFromCmsInput(data, { baseProject });
 
@@ -381,7 +385,9 @@ export async function PATCH(
         details: { code: baseProject.code, slug: baseProject.slug },
       });
 
-      revalidateProjectsCache([baseProject.slug]);
+      after(() => {
+        revalidateProjectsCache([baseProject.slug]);
+      });
 
       return NextResponse.json({
         success: true,
@@ -421,7 +427,9 @@ export async function PATCH(
       details: { code: baseProject.code, slug: baseProject.slug, trigger: action },
     });
 
-    revalidateProjectsCache([baseProject.slug]);
+    after(() => {
+      revalidateProjectsCache([baseProject.slug]);
+    });
 
     return NextResponse.json({
       success: true,
@@ -522,7 +530,15 @@ export async function DELETE(
     }
 
     const adminService = createAdminServiceClient();
-    const rateRes = await checkAdminWriteRateLimit(admin.id, adminService);
+    const [rateRes, { data: existingRow, error: fetchErr }] = await Promise.all([
+      checkAdminWriteRateLimit(admin.id, adminService),
+      adminService
+        .from("site_projects")
+        .select("id, code, slug, record_type")
+        .eq("code", normalizedCode)
+        .maybeSingle(),
+    ]);
+
     if (!rateRes.allowed) {
       return NextResponse.json(
         {
@@ -535,12 +551,6 @@ export async function DELETE(
         }
       );
     }
-
-    const { data: existingRow, error: fetchErr } = await adminService
-      .from("site_projects")
-      .select("id, code, slug, record_type")
-      .eq("code", normalizedCode)
-      .maybeSingle();
 
     if (fetchErr) {
       if (isProjectsSchemaMissingError(fetchErr)) {
@@ -589,7 +599,9 @@ export async function DELETE(
       details: { code: normalizedCode, slug },
     });
 
-    revalidateProjectsCache([slug]);
+    after(() => {
+      revalidateProjectsCache([slug]);
+    });
 
     return NextResponse.json({
       success: true,

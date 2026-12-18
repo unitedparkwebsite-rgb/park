@@ -19,18 +19,17 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import type { CityKey, ProjectSectorCategory } from "@/data/projects";
 import {
   CITY_LABELS,
   SECTOR_CATEGORY_LABELS,
-  type CityKey,
-  type ProjectSectorCategory,
-} from "@/data/projects";
+} from "@/lib/validations/project-labels";
 import {
   formatNonJsonHttpError,
   parseSafeApiResponse,
 } from "@/lib/http/safe-response";
 import type {
-  AdminProjectItem,
+  AdminProjectListItem,
   AdminProjectOriginStatus,
 } from "@/lib/validations/projects-cms";
 import { formatGregorianDateAr } from "@/components/admin/admin-formatters";
@@ -69,7 +68,7 @@ export function ProjectsAdminList({
   hiddenCount,
   userRole,
 }: {
-  initialItems: AdminProjectItem[];
+  initialItems: AdminProjectListItem[];
   supported: boolean;
   totalPublicCount: number;
   originalCount: number;
@@ -81,7 +80,7 @@ export function ProjectsAdminList({
   const router = useRouter();
   const isViewer = userRole === "viewer";
 
-  const [items, setItems] = useState<AdminProjectItem[]>(initialItems);
+  const [items, setItems] = useState<AdminProjectListItem[]>(initialItems);
   const [search, setSearch] = useState("");
   const [cityFilter, setCityFilter] = useState<CityKey | "all">("all");
   const [sectorFilter, setSectorFilter] = useState<ProjectSectorCategory | "all">(
@@ -97,7 +96,7 @@ export function ProjectsAdminList({
   } | null>(null);
 
   // Permanent delete modal (custom projects only)
-  const [deleteTarget, setDeleteTarget] = useState<AdminProjectItem | null>(
+  const [deleteTarget, setDeleteTarget] = useState<AdminProjectListItem | null>(
     null
   );
   const [confirmCodeInput, setConfirmCodeInput] = useState("");
@@ -119,14 +118,14 @@ export function ProjectsAdminList({
   }, [deleteTarget, busyCode]);
 
   const cityOptions = useMemo(() => {
-    const present = new Set(items.map((i) => i.project.cityKey));
+    const present = new Set(items.map((i) => i.cityKey));
     return (Object.keys(CITY_LABELS) as CityKey[]).filter((k) =>
       present.has(k)
     );
   }, [items]);
 
   const sectorOptions = useMemo(() => {
-    const present = new Set(items.map((i) => i.project.sectorCategory));
+    const present = new Set(items.map((i) => i.sectorCategory));
     return (Object.keys(SECTOR_CATEGORY_LABELS) as ProjectSectorCategory[]).filter(
       (k) => present.has(k)
     );
@@ -134,15 +133,14 @@ export function ProjectsAdminList({
 
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return items.filter((it) => {
-      const p = it.project;
+    return items.filter((p) => {
       if (cityFilter !== "all" && p.cityKey !== cityFilter) return false;
       if (sectorFilter !== "all" && p.sectorCategory !== sectorFilter) {
         return false;
       }
       if (statusFilter === "featured") {
-        if (!p.featured || it.originStatus === "hidden") return false;
-      } else if (statusFilter !== "all" && it.originStatus !== statusFilter) {
+        if (!p.featured || p.originStatus === "hidden") return false;
+      } else if (statusFilter !== "all" && p.originStatus !== statusFilter) {
         return false;
       }
       if (!q) return true;
@@ -158,16 +156,16 @@ export function ProjectsAdminList({
   }, [items, search, cityFilter, sectorFilter, statusFilter]);
 
   async function handlePatchAction(
-    item: AdminProjectItem,
+    item: AdminProjectListItem,
     action: "hide" | "show" | "restore"
   ) {
     if (isViewer || busyCode || !supported) return;
-    setBusyCode(item.project.code);
+    setBusyCode(item.code);
     setFeedback(null);
 
     try {
       const res = await fetch(
-        `/api/admin/projects/${encodeURIComponent(item.project.code)}`,
+        `/api/admin/projects/${encodeURIComponent(item.code)}`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -206,12 +204,12 @@ export function ProjectsAdminList({
 
   async function handleConfirmDelete() {
     if (!deleteTarget || isViewer || busyCode || !supported) return;
-    setBusyCode(deleteTarget.project.code);
+    setBusyCode(deleteTarget.code);
     setFeedback(null);
 
     try {
       const res = await fetch(
-        `/api/admin/projects/${encodeURIComponent(deleteTarget.project.code)}`,
+        `/api/admin/projects/${encodeURIComponent(deleteTarget.code)}`,
         {
           method: "DELETE",
           headers: { "Content-Type": "application/json" },
@@ -233,9 +231,7 @@ export function ProjectsAdminList({
         return;
       }
 
-      setItems((prev) =>
-        prev.filter((i) => i.project.code !== deleteTarget.project.code)
-      );
+      setItems((prev) => prev.filter((i) => i.code !== deleteTarget.code));
       setDeleteTarget(null);
       setConfirmCodeInput("");
       setFeedback({
@@ -489,16 +485,15 @@ export function ProjectsAdminList({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#DCE1E8] text-xs">
-                {filteredItems.map((item) => {
-                  const p = item.project;
+                {filteredItems.map((p) => {
                   const isBusy = busyCode === p.code;
-                  const badgeMeta = STATUS_BADGE_MAP[item.originStatus];
+                  const badgeMeta = STATUS_BADGE_MAP[p.originStatus];
 
                   return (
                     <tr
                       key={p.code}
                       className={`transition-colors ${
-                        item.originStatus === "hidden"
+                        p.originStatus === "hidden"
                           ? "bg-amber-50/30"
                           : "hover:bg-[#F7F8FA]/70"
                       }`}
@@ -544,10 +539,10 @@ export function ProjectsAdminList({
                           <span className="font-mono" dir="ltr">
                             /{p.slug}
                           </span>
-                          {item.updatedAt && (
+                          {p.updatedAt && (
                             <span>
                               • آخر تعديل:{" "}
-                              {formatGregorianDateAr(item.updatedAt, {
+                              {formatGregorianDateAr(p.updatedAt, {
                                 short: true,
                               })}
                             </span>
@@ -578,13 +573,11 @@ export function ProjectsAdminList({
 
                           {!isViewer && supported && (
                             <>
-                              {item.originStatus === "override" && (
+                              {p.originStatus === "override" && (
                                 <button
                                   type="button"
                                   disabled={isBusy}
-                                  onClick={() =>
-                                    handlePatchAction(item, "restore")
-                                  }
+                                  onClick={() => handlePatchAction(p, "restore")}
                                   className="inline-flex min-h-[44px] items-center gap-1.5 px-3 py-1.5 rounded-md border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-xs font-semibold text-[#244976] disabled:opacity-50 cursor-pointer"
                                 >
                                   {isBusy ? (
@@ -596,14 +589,12 @@ export function ProjectsAdminList({
                                 </button>
                               )}
 
-                              {(item.originStatus === "original" ||
-                                item.originStatus === "override") && (
+                              {(p.originStatus === "original" ||
+                                p.originStatus === "override") && (
                                 <button
                                   type="button"
                                   disabled={isBusy}
-                                  onClick={() =>
-                                    handlePatchAction(item, "hide")
-                                  }
+                                  onClick={() => handlePatchAction(p, "hide")}
                                   className="inline-flex min-h-[44px] items-center gap-1.5 px-3 py-1.5 rounded-md border border-amber-200 bg-amber-50/80 hover:bg-amber-100 text-xs font-semibold text-amber-900 disabled:opacity-50 cursor-pointer"
                                 >
                                   {isBusy ? (
@@ -615,13 +606,11 @@ export function ProjectsAdminList({
                                 </button>
                               )}
 
-                              {item.originStatus === "hidden" && (
+                              {p.originStatus === "hidden" && (
                                 <button
                                   type="button"
                                   disabled={isBusy}
-                                  onClick={() =>
-                                    handlePatchAction(item, "show")
-                                  }
+                                  onClick={() => handlePatchAction(p, "show")}
                                   className="inline-flex min-h-[44px] items-center gap-1.5 px-3 py-1.5 rounded-md border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 disabled:opacity-50 cursor-pointer"
                                 >
                                   {isBusy ? (
@@ -633,12 +622,12 @@ export function ProjectsAdminList({
                                 </button>
                               )}
 
-                              {item.originStatus === "custom" && (
+                              {p.originStatus === "custom" && (
                                 <button
                                   type="button"
                                   disabled={isBusy}
                                   onClick={() => {
-                                    setDeleteTarget(item);
+                                    setDeleteTarget(p);
                                     setConfirmCodeInput("");
                                   }}
                                   aria-label={`حذف ${p.code}`}
@@ -694,13 +683,11 @@ export function ProjectsAdminList({
 
             <p className="text-xs leading-relaxed text-slate-700">
               سيتم حذف المشروع{" "}
-              <strong className="text-[#0F2036]">
-                {deleteTarget.project.nameAr}
-              </strong>{" "}
-              (<span className="font-mono">{deleteTarget.project.code}</span>)
-              نهائيًا من قاعدة البيانات والموقع العام. لتأكيد الحذف، اكتب الكود{" "}
+              <strong className="text-[#0F2036]">{deleteTarget.nameAr}</strong>{" "}
+              (<span className="font-mono">{deleteTarget.code}</span>) نهائيًا من
+              قاعدة البيانات والموقع العام. لتأكيد الحذف، اكتب الكود{" "}
               <strong className="font-mono text-red-700" dir="ltr">
-                {deleteTarget.project.code}
+                {deleteTarget.code}
               </strong>{" "}
               أدناه:
             </p>
@@ -710,7 +697,7 @@ export function ProjectsAdminList({
               dir="ltr"
               value={confirmCodeInput}
               onChange={(e) => setConfirmCodeInput(e.target.value)}
-              placeholder={deleteTarget.project.code}
+              placeholder={deleteTarget.code}
               className="w-full min-h-[44px] rounded-md border border-[#DCE1E8] bg-[#F7F8FA] px-3 py-2 text-xs font-mono text-[#0F2036] focus:border-red-500 focus:bg-white focus:outline-none"
             />
 
@@ -731,12 +718,12 @@ export function ProjectsAdminList({
                 disabled={
                   Boolean(busyCode) ||
                   confirmCodeInput.trim().toUpperCase() !==
-                    deleteTarget.project.code.toUpperCase()
+                    deleteTarget.code.toUpperCase()
                 }
                 onClick={handleConfirmDelete}
                 className="inline-flex min-h-[44px] items-center gap-2 px-4 py-2 rounded-md bg-red-600 hover:bg-red-700 text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
               >
-                {busyCode === deleteTarget.project.code && (
+                {busyCode === deleteTarget.code && (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 )}
                 <span>تأكيد الحذف النهائي</span>

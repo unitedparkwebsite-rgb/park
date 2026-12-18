@@ -210,16 +210,173 @@ export async function getAdminProjectsState(): Promise<AdminProjectsState> {
   };
 }
 
+export interface ProjectSummaryRow {
+  code: string;
+  record_type: string;
+  updated_at?: string | null;
+}
+
+/**
+ * Pure summary aggregator over base PROJECTS + lightweight DB metadata rows
+ * (without downloading project_data JSON payloads).
+ */
+export function computeAdminProjectsSummaryFromRows(
+  baseProjects: readonly ProjectRecord[],
+  rows: readonly ProjectSummaryRow[]
+): {
+  totalPublicCount: number;
+  overrideCount: number;
+  customCount: number;
+  hiddenCount: number;
+  latestUpdatedAt: string | null;
+} {
+  if (!rows || rows.length === 0) {
+    return {
+      totalPublicCount: baseProjects.length,
+      overrideCount: 0,
+      customCount: 0,
+      hiddenCount: 0,
+      latestUpdatedAt: null,
+    };
+  }
+
+  const rowByCode = new Map<string, ProjectSummaryRow>();
+  for (const row of rows) {
+    if (typeof row.code === "string" && row.code) {
+      rowByCode.set(row.code.toUpperCase(), row);
+    }
+  }
+
+  const baseCodes = new Set(baseProjects.map((p) => p.code.toUpperCase()));
+  let originalCount = 0;
+  let overrideCount = 0;
+  let customCount = 0;
+  let hiddenCount = 0;
+  let latestUpdatedAt: string | null = null;
+
+  for (const base of baseProjects) {
+    const row = rowByCode.get(base.code.toUpperCase());
+    if (!row) {
+      originalCount++;
+      continue;
+    }
+    if (row.record_type === "hidden") {
+      hiddenCount++;
+    } else if (row.record_type === "override") {
+      overrideCount++;
+    } else {
+      originalCount++;
+      continue;
+    }
+    if (
+      typeof row.updated_at === "string" &&
+      row.updated_at &&
+      (!latestUpdatedAt || row.updated_at > latestUpdatedAt)
+    ) {
+      latestUpdatedAt = row.updated_at;
+    }
+  }
+
+  for (const row of rows) {
+    if (typeof row.code !== "string" || !row.code) continue;
+    if (baseCodes.has(row.code.toUpperCase())) continue;
+    if (row.record_type !== "custom") continue;
+    customCount++;
+    if (
+      typeof row.updated_at === "string" &&
+      row.updated_at &&
+      (!latestUpdatedAt || row.updated_at > latestUpdatedAt)
+    ) {
+      latestUpdatedAt = row.updated_at;
+    }
+  }
+
+  return {
+    totalPublicCount: originalCount + overrideCount + customCount,
+    overrideCount,
+    customCount,
+    hiddenCount,
+    latestUpdatedAt,
+  };
+}
+
 export async function getAdminProjectByCode(code: string): Promise<{
   item: AdminProjectItem | null;
   supported: boolean;
 }> {
-  const state = await getAdminProjectsState();
   const normalized = code.trim().toUpperCase();
-  const item =
-    state.items.find((it) => it.project.code.toUpperCase() === normalized) ??
-    null;
-  return { item, supported: state.supported };
+  const baseProject =
+    PROJECTS.find((p) => p.code.toUpperCase() === normalized) ?? null;
+
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !process.env.SUPABASE_SERVICE_ROLE_KEY
+  ) {
+    return {
+      item: baseProject
+        ? {
+            project: baseProject,
+            baseProject,
+            originStatus: "original",
+            updatedAt: null,
+            updatedByEmail: null,
+          }
+        : null,
+      supported: false,
+    };
+  }
+
+  const adminService = createAdminServiceClient();
+  const { data, error } = await adminService
+    .from("site_projects")
+    .select(
+      "id, code, slug, record_type, project_data, created_at, updated_at, updated_by_email"
+    )
+    .eq("code", normalized)
+    .maybeSingle();
+
+  const supported = !error || !isProjectsSchemaMissingError(error);
+  const dbRows = supported && !error && data ? mapDbRows([data]) : [];
+  const merged = mergeProjectsWithDbRows(
+    baseProject ? [baseProject] : [],
+    dbRows
+  );
+
+  return {
+    item: merged.adminProjects[0] ?? null,
+    supported,
+  };
+}
+
+export async function getAdminProjectCodesSummary(): Promise<{
+  codes: string[];
+  supported: boolean;
+}> {
+  const baseCodes = PROJECTS.map((p) => p.code);
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !process.env.SUPABASE_SERVICE_ROLE_KEY
+  ) {
+    return { codes: baseCodes, supported: false };
+  }
+
+  const adminService = createAdminServiceClient();
+  const { data, error } = await adminService
+    .from("site_projects")
+    .select("code");
+
+  const supported = !error || !isProjectsSchemaMissingError(error);
+  const dbCodes =
+    supported && !error && Array.isArray(data)
+      ? data
+          .map((r) => (typeof r.code === "string" ? r.code : ""))
+          .filter(Boolean)
+      : [];
+
+  return {
+    codes: [...baseCodes, ...dbCodes],
+    supported,
+  };
 }
 
 export async function getAdminProjectsSummary(): Promise<{
@@ -230,14 +387,36 @@ export async function getAdminProjectsSummary(): Promise<{
   hiddenCount: number;
   latestUpdatedAt: string | null;
 }> {
-  const state = await getAdminProjectsState();
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !process.env.SUPABASE_SERVICE_ROLE_KEY
+  ) {
+    return {
+      supported: false,
+      totalPublicCount: PROJECTS.length,
+      overrideCount: 0,
+      customCount: 0,
+      hiddenCount: 0,
+      latestUpdatedAt: null,
+    };
+  }
+
+  const adminService = createAdminServiceClient();
+  const { data, error } = await adminService
+    .from("site_projects")
+    .select("code, record_type, updated_at")
+    .order("updated_at", { ascending: false });
+
+  const supported = !error || !isProjectsSchemaMissingError(error);
+  const rows =
+    supported && !error && Array.isArray(data)
+      ? (data as ProjectSummaryRow[])
+      : [];
+  const summary = computeAdminProjectsSummaryFromRows(PROJECTS, rows);
+
   return {
-    supported: state.supported,
-    totalPublicCount: state.totalPublicCount,
-    overrideCount: state.overrideCount,
-    customCount: state.customCount,
-    hiddenCount: state.hiddenCount,
-    latestUpdatedAt: state.latestUpdatedAt,
+    supported,
+    ...summary,
   };
 }
 
@@ -252,20 +431,7 @@ export function revalidateProjectsCache(slugs: string[] = []): void {
   }
 
   const paths: Array<[string, "layout" | "page"]> = [
-    ["/ar", "layout"],
-    ["/en", "layout"],
-    ["/ar", "page"],
-    ["/en", "page"],
-    ["/ar/projects", "page"],
-    ["/en/projects", "page"],
-    ["/ar/about", "page"],
-    ["/en/about", "page"],
-    ["/ar/partners", "page"],
-    ["/en/partners", "page"],
-    ["/ar/businesses/park-pumps", "page"],
-    ["/en/businesses/park-pumps", "page"],
-    ["/ar/businesses/park-contracting", "page"],
-    ["/en/businesses/park-contracting", "page"],
+    ["/[locale]", "layout"],
     ["/sitemap.xml", "page"],
   ];
 

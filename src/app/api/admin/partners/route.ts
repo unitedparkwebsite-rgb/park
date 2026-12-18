@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/supabase/admin-auth";
 import { createAdminServiceClient } from "@/lib/supabase/server-ssr";
 import {
@@ -119,7 +119,11 @@ export async function POST(req: NextRequest) {
     }
 
     const adminService = createAdminServiceClient();
-    const rateRes = await checkAdminWriteRateLimit(admin.id, adminService);
+    const [rateRes, { data: existingRows, error: checkErr }] = await Promise.all([
+      checkAdminWriteRateLimit(admin.id, adminService),
+      adminService.from("site_partners").select("partner_key"),
+    ]);
+
     if (!rateRes.allowed) {
       return NextResponse.json(
         {
@@ -133,10 +137,6 @@ export async function POST(req: NextRequest) {
         }
       );
     }
-
-    const { data: existingRows, error: checkErr } = await adminService
-      .from("site_partners")
-      .select("partner_key");
 
     if (checkErr) {
       if (isPartnersSchemaMissingError(checkErr)) {
@@ -228,7 +228,9 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    revalidatePartnersCache();
+    after(() => {
+      revalidatePartnersCache();
+    });
 
     const createdRecord = formPayloadToEntityRecord(finalKey, data);
 
