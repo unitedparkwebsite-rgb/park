@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedAdmin } from "@/lib/supabase/admin-auth";
 import { createAdminServiceClient } from "@/lib/supabase/server-ssr";
@@ -161,20 +161,25 @@ export async function PATCH(
       );
     }
 
-    await recordAdminAuditLog(adminService, {
-      actorEmail: admin.email,
-      actorRole: admin.role,
-      action: "content_social_updated",
-      requestId: null,
-      requestRef: `site_content:social:${id}`,
-      details: {
-        link_id: id,
-        platform: updated.platform,
-        is_active: updated.is_active,
-      },
+    after(async () => {
+      try {
+        await recordAdminAuditLog(adminService, {
+          actorEmail: admin.email,
+          actorRole: admin.role,
+          action: "content_social_updated",
+          requestId: null,
+          requestRef: `site_content:social:${id}`,
+          details: {
+            link_id: id,
+            platform: updated.platform,
+            is_active: updated.is_active,
+          },
+        });
+      } catch (err) {
+        console.warn("[Social Update Audit after() Error]:", err);
+      }
+      revalidateSiteContentCache();
     });
-
-    revalidateSiteContentCache();
 
     return NextResponse.json({
       success: true,
@@ -304,7 +309,9 @@ export async function DELETE(
       },
     });
 
-    revalidateSiteContentCache();
+    after(() => {
+      revalidateSiteContentCache();
+    });
 
     return NextResponse.json({
       success: true,

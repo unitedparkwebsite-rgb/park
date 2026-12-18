@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createAdminServiceClient } from "@/lib/supabase/server-ssr";
 import { UuidSchema } from "@/lib/validations/service-request";
 import {
@@ -5,6 +6,36 @@ import {
   isSchemaMissingError,
   type RequestInternalNoteRecord,
 } from "@/lib/supabase/admin-phase-b";
+
+/**
+ * Lightweight request-memoized count of active new requests for the sidebar badge.
+ * Uses head: true count query instead of fetching full table rows.
+ */
+export const getNewRequestsCount = cache(async (): Promise<number> => {
+  const adminService = createAdminServiceClient();
+
+  let { count, error } = await adminService
+    .from("service_requests")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "new")
+    .is("archived_at", null);
+
+  if (error && isSchemaMissingError(error)) {
+    const fallback = await adminService
+      .from("service_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "new");
+    count = fallback.count;
+    error = fallback.error;
+  }
+
+  if (error) {
+    console.error("[getNewRequestsCount Error]:", error);
+    return 0;
+  }
+
+  return count ?? 0;
+});
 
 export interface DashboardStats {
   total: number;

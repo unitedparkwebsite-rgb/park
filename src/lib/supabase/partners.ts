@@ -10,8 +10,10 @@ import { createAdminServiceClient } from "@/lib/supabase/server-ssr";
 import { isSchemaMissingError } from "@/lib/supabase/admin-phase-b";
 import {
   mergePartnersDirectoryWithDbRows,
+  mergeSinglePartnerWithDbRow,
   PARTNER_GROUP_TYPES,
   type AdminPartnerItem,
+  type AnyPartnerEntityRecord,
   type PartnerGroupType,
   type PartnersDirectoryData,
   type SitePartnerDbRow,
@@ -274,15 +276,183 @@ export async function getAdminPartnersState(): Promise<AdminPartnersState> {
   };
 }
 
+function findBasePartnerById(id: string): {
+  groupType: PartnerGroupType;
+  record: AnyPartnerEntityRecord;
+} | null {
+  const normalized = id.trim().toLowerCase();
+  const entries: Array<[PartnerGroupType, readonly AnyPartnerEntityRecord[]]> = [
+    ["manufacturer", BASE_PARTNERS_DIRECTORY.manufacturers],
+    ["client", BASE_PARTNERS_DIRECTORY.clients],
+    ["government", BASE_PARTNERS_DIRECTORY.governmentEntities],
+    ["consultant", BASE_PARTNERS_DIRECTORY.engineeringConsultants],
+    ["contractor", BASE_PARTNERS_DIRECTORY.contractingPartners],
+  ];
+  for (const [groupType, list] of entries) {
+    const match = list.find((it) => it.id.toLowerCase() === normalized);
+    if (match) return { groupType, record: match };
+  }
+  return null;
+}
+
+export interface PartnerSummaryRow {
+  partner_key: string;
+  group_type: string;
+  record_type: string;
+  updated_at?: string | null;
+}
+
+/**
+ * Pure summary aggregator over base partner lists + lightweight DB metadata rows
+ * (without downloading entity_data JSON payloads).
+ */
+export function computeAdminPartnersSummaryFromRows(
+  base: PartnersDirectoryData,
+  rows: readonly PartnerSummaryRow[]
+): {
+  totalPublicCount: number;
+  overrideCount: number;
+  customCount: number;
+  hiddenCount: number;
+  latestUpdatedAt: string | null;
+} {
+  const baseEntries: Array<{ id: string; groupType: PartnerGroupType }> = [
+    ...base.manufacturers.map((i) => ({
+      id: i.id.toLowerCase(),
+      groupType: "manufacturer" as const,
+    })),
+    ...base.clients.map((i) => ({
+      id: i.id.toLowerCase(),
+      groupType: "client" as const,
+    })),
+    ...base.governmentEntities.map((i) => ({
+      id: i.id.toLowerCase(),
+      groupType: "government" as const,
+    })),
+    ...base.engineeringConsultants.map((i) => ({
+      id: i.id.toLowerCase(),
+      groupType: "consultant" as const,
+    })),
+    ...base.contractingPartners.map((i) => ({
+      id: i.id.toLowerCase(),
+      groupType: "contractor" as const,
+    })),
+  ];
+
+  if (!rows || rows.length === 0) {
+    return {
+      totalPublicCount: baseEntries.length,
+      overrideCount: 0,
+      customCount: 0,
+      hiddenCount: 0,
+      latestUpdatedAt: null,
+    };
+  }
+
+  const allBaseIds = new Set(baseEntries.map((e) => e.id));
+  const rowByGroupKey = new Map<string, PartnerSummaryRow>();
+  for (const row of rows) {
+    if (
+      typeof row.partner_key === "string" &&
+      row.partner_key &&
+      isPartnerGroupType(row.group_type)
+    ) {
+      rowByGroupKey.set(
+        `${row.group_type}::${row.partner_key.toLowerCase()}`,
+        row
+      );
+    }
+  }
+
+  let originalCount = 0;
+  let overrideCount = 0;
+  let customCount = 0;
+  let hiddenCount = 0;
+  let latestUpdatedAt: string | null = null;
+
+  for (const entry of baseEntries) {
+    const row = rowByGroupKey.get(`${entry.groupType}::${entry.id}`);
+    if (!row) {
+      originalCount++;
+      continue;
+    }
+    if (row.record_type === "hidden") {
+      hiddenCount++;
+    } else if (row.record_type === "override") {
+      overrideCount++;
+    } else {
+      originalCount++;
+      continue;
+    }
+    if (
+      typeof row.updated_at === "string" &&
+      row.updated_at &&
+      (!latestUpdatedAt || row.updated_at > latestUpdatedAt)
+    ) {
+      latestUpdatedAt = row.updated_at;
+    }
+  }
+
+  for (const row of rows) {
+    if (
+      typeof row.partner_key !== "string" ||
+      !row.partner_key ||
+      !isPartnerGroupType(row.group_type)
+    ) {
+      continue;
+    }
+    if (row.record_type !== "custom") continue;
+    if (allBaseIds.has(row.partner_key.toLowerCase())) continue;
+    customCount++;
+    if (
+      typeof row.updated_at === "string" &&
+      row.updated_at &&
+      (!latestUpdatedAt || row.updated_at > latestUpdatedAt)
+    ) {
+      latestUpdatedAt = row.updated_at;
+    }
+  }
+
+  return {
+    totalPublicCount: originalCount + overrideCount + customCount,
+    overrideCount,
+    customCount,
+    hiddenCount,
+    latestUpdatedAt,
+  };
+}
+
 export async function getAdminPartnerById(id: string): Promise<{
   item: AdminPartnerItem | null;
   supported: boolean;
 }> {
-  const state = await getAdminPartnersState();
   const normalized = id.trim().toLowerCase();
-  const item =
-    state.items.find((it) => it.id.toLowerCase() === normalized) ?? null;
-  return { item, supported: state.supported };
+  const baseMatch = findBasePartnerById(normalized);
+
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !process.env.SUPABASE_SERVICE_ROLE_KEY
+  ) {
+    return {
+      item: mergeSinglePartnerWithDbRow(baseMatch, null),
+      supported: false,
+    };
+  }
+
+  const adminService = createAdminServiceClient();
+  const { data, error } = await adminService
+    .from("site_partners")
+    .select(
+      "id, partner_key, group_type, record_type, entity_data, created_at, updated_at, updated_by_email"
+    )
+    .eq("partner_key", normalized)
+    .maybeSingle();
+
+  const supported = !error || !isPartnersSchemaMissingError(error);
+  const dbRows = supported && !error && data ? mapDbRows([data]) : [];
+  const item = mergeSinglePartnerWithDbRow(baseMatch, dbRows[0] ?? null);
+
+  return { item, supported };
 }
 
 export async function getAdminPartnersSummary(): Promise<{
@@ -293,14 +463,46 @@ export async function getAdminPartnersSummary(): Promise<{
   hiddenCount: number;
   latestUpdatedAt: string | null;
 }> {
-  const state = await getAdminPartnersState();
+  const baseTotal =
+    BASE_PARTNERS_DIRECTORY.manufacturers.length +
+    BASE_PARTNERS_DIRECTORY.clients.length +
+    BASE_PARTNERS_DIRECTORY.governmentEntities.length +
+    BASE_PARTNERS_DIRECTORY.engineeringConsultants.length +
+    BASE_PARTNERS_DIRECTORY.contractingPartners.length;
+
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !process.env.SUPABASE_SERVICE_ROLE_KEY
+  ) {
+    return {
+      supported: false,
+      totalPublicCount: baseTotal,
+      overrideCount: 0,
+      customCount: 0,
+      hiddenCount: 0,
+      latestUpdatedAt: null,
+    };
+  }
+
+  const adminService = createAdminServiceClient();
+  const { data, error } = await adminService
+    .from("site_partners")
+    .select("partner_key, group_type, record_type, updated_at")
+    .order("updated_at", { ascending: false });
+
+  const supported = !error || !isPartnersSchemaMissingError(error);
+  const rows =
+    supported && !error && Array.isArray(data)
+      ? (data as PartnerSummaryRow[])
+      : [];
+  const summary = computeAdminPartnersSummaryFromRows(
+    BASE_PARTNERS_DIRECTORY,
+    rows
+  );
+
   return {
-    supported: state.supported,
-    totalPublicCount: state.totalPublicCount,
-    overrideCount: state.overrideCount,
-    customCount: state.customCount,
-    hiddenCount: state.hiddenCount,
-    latestUpdatedAt: state.latestUpdatedAt,
+    supported,
+    ...summary,
   };
 }
 
@@ -314,27 +516,10 @@ export function revalidatePartnersCache(): void {
     console.warn("[revalidateTag partners Warning]:", err);
   }
 
-  const paths: Array<[string, "layout" | "page"]> = [
-    ["/ar", "layout"],
-    ["/en", "layout"],
-    ["/ar", "page"],
-    ["/en", "page"],
-    ["/ar/partners", "page"],
-    ["/en/partners", "page"],
-    ["/ar/about", "page"],
-    ["/en/about", "page"],
-    ["/ar/businesses", "page"],
-    ["/en/businesses", "page"],
-    ["/ar/businesses/park-pumps", "page"],
-    ["/en/businesses/park-pumps", "page"],
-    ["/ar/businesses/park-contracting", "page"],
-    ["/en/businesses/park-contracting", "page"],
-    ["/ar/businesses/park-real-estate", "page"],
-    ["/en/businesses/park-real-estate", "page"],
+  for (const [path, type] of [
+    ["/[locale]", "layout"],
     ["/sitemap.xml", "page"],
-  ];
-
-  for (const [path, type] of paths) {
+  ] as const) {
     try {
       revalidatePath(path, type);
     } catch (err) {

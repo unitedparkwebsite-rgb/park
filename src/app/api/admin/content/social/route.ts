@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/supabase/admin-auth";
 import { createAdminServiceClient } from "@/lib/supabase/server-ssr";
 import {
@@ -62,7 +62,16 @@ export async function POST(req: NextRequest) {
     }
 
     const adminService = createAdminServiceClient();
-    const rateRes = await checkAdminWriteRateLimit(admin.id, adminService);
+    const [rateRes, { data: maxRow, error: orderFetchError }] = await Promise.all([
+      checkAdminWriteRateLimit(admin.id, adminService),
+      adminService
+        .from("site_social_links")
+        .select("sort_order")
+        .order("sort_order", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    ]);
+
     if (!rateRes.allowed) {
       return NextResponse.json(
         {
@@ -75,14 +84,6 @@ export async function POST(req: NextRequest) {
         }
       );
     }
-
-    // Determine next sort_order
-    const { data: maxRow, error: orderFetchError } = await adminService
-      .from("site_social_links")
-      .select("sort_order")
-      .order("sort_order", { ascending: false })
-      .limit(1)
-      .maybeSingle();
 
     if (orderFetchError && isSchemaMissingError(orderFetchError)) {
       return NextResponse.json(
@@ -135,20 +136,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await recordAdminAuditLog(adminService, {
-      actorEmail: admin.email,
-      actorRole: admin.role,
-      action: "content_social_created",
-      requestId: null,
-      requestRef: `site_content:social:${inserted.id}`,
-      details: {
-        link_id: inserted.id,
-        platform: d.platform,
-        url: d.url,
-      },
+    after(async () => {
+      try {
+        await recordAdminAuditLog(adminService, {
+          actorEmail: admin.email,
+          actorRole: admin.role,
+          action: "content_social_created",
+          requestId: null,
+          requestRef: `site_content:social:${inserted.id}`,
+          details: {
+            link_id: inserted.id,
+            platform: d.platform,
+            url: d.url,
+          },
+        });
+      } catch (err) {
+        console.warn("[Social Create Audit after() Error]:", err);
+      }
+      revalidateSiteContentCache();
     });
-
-    revalidateSiteContentCache();
 
     return NextResponse.json(
       {

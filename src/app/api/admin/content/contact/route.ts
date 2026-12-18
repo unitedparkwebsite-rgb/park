@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/supabase/admin-auth";
 import { createAdminServiceClient } from "@/lib/supabase/server-ssr";
 import {
@@ -119,20 +119,25 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    await recordAdminAuditLog(adminService, {
-      actorEmail: admin.email,
-      actorRole: admin.role,
-      action: "content_contact_updated",
-      requestId: null,
-      requestRef: "site_content:contact",
-      details: {
-        unified_phone: data.unifiedPhone,
-        phone: data.phone,
-        email: data.email,
-      },
+    after(async () => {
+      try {
+        await recordAdminAuditLog(adminService, {
+          actorEmail: admin.email,
+          actorRole: admin.role,
+          action: "content_contact_updated",
+          requestId: null,
+          requestRef: "site_content:contact",
+          details: {
+            unified_phone: data.unifiedPhone,
+            phone: data.phone,
+            email: data.email,
+          },
+        });
+      } catch (err) {
+        console.warn("[Contact Audit after() Error]:", err);
+      }
+      revalidateSiteContentCache();
     });
-
-    revalidateSiteContentCache();
 
     return NextResponse.json({
       success: true,

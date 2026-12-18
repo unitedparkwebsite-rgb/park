@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/supabase/admin-auth";
 import { createAdminServiceClient } from "@/lib/supabase/server-ssr";
 import {
@@ -120,7 +120,26 @@ export async function PUT(
       );
     }
 
-    const { item, supported } = await getAdminPartnerById(normalizedId);
+    const adminService = createAdminServiceClient();
+    const [rateRes, { item, supported }] = await Promise.all([
+      checkAdminWriteRateLimit(admin.id, adminService),
+      getAdminPartnerById(normalizedId),
+    ]);
+
+    if (!rateRes.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "تم تجاوز الحد المسموح من العمليات مؤقتًا. يرجى المحاولة لاحقًا.",
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rateRes.retryAfterSeconds) },
+        }
+      );
+    }
+
     if (!supported) {
       return NextResponse.json(
         {
@@ -146,22 +165,6 @@ export async function PUT(
           message: "لا يمكن تغيير تصنيف المجموعة لسجل قائم.",
         },
         { status: 400 }
-      );
-    }
-
-    const adminService = createAdminServiceClient();
-    const rateRes = await checkAdminWriteRateLimit(admin.id, adminService);
-    if (!rateRes.allowed) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "تم تجاوز الحد المسموح من العمليات مؤقتًا. يرجى المحاولة لاحقًا.",
-        },
-        {
-          status: 429,
-          headers: { "Retry-After": String(rateRes.retryAfterSeconds) },
-        }
       );
     }
 
@@ -243,7 +246,9 @@ export async function PUT(
       },
     });
 
-    revalidatePartnersCache();
+    after(() => {
+      revalidatePartnersCache();
+    });
 
     return NextResponse.json({
       success: true,
@@ -318,7 +323,26 @@ export async function PATCH(
       );
     }
 
-    const { item, supported } = await getAdminPartnerById(normalizedId);
+    const adminService = createAdminServiceClient();
+    const [rateRes, { item, supported }] = await Promise.all([
+      checkAdminWriteRateLimit(admin.id, adminService),
+      getAdminPartnerById(normalizedId),
+    ]);
+
+    if (!rateRes.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "تم تجاوز الحد المسموح من العمليات مؤقتًا. يرجى المحاولة لاحقًا.",
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rateRes.retryAfterSeconds) },
+        }
+      );
+    }
+
     if (!supported) {
       return NextResponse.json(
         {
@@ -344,22 +368,6 @@ export async function PATCH(
             "هذا السجل أُنشئ من لوحة التحكم وليس له نسخة أصلية في الكود؛ استخدم خيار الحذف النهائي لإزالته.",
         },
         { status: 400 }
-      );
-    }
-
-    const adminService = createAdminServiceClient();
-    const rateRes = await checkAdminWriteRateLimit(admin.id, adminService);
-    if (!rateRes.allowed) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "تم تجاوز الحد المسموح من العمليات مؤقتًا. يرجى المحاولة لاحقًا.",
-        },
-        {
-          status: 429,
-          headers: { "Retry-After": String(rateRes.retryAfterSeconds) },
-        }
       );
     }
 
@@ -408,7 +416,9 @@ export async function PATCH(
         details: { partner_key: item.id, group_type: item.groupType },
       });
 
-      revalidatePartnersCache();
+      after(() => {
+        revalidatePartnersCache();
+      });
 
       return NextResponse.json({
         success: true,
@@ -454,7 +464,9 @@ export async function PATCH(
       },
     });
 
-    revalidatePartnersCache();
+    after(() => {
+      revalidatePartnersCache();
+    });
 
     return NextResponse.json({
       success: true,
@@ -530,7 +542,26 @@ export async function DELETE(
       );
     }
 
-    const { item, supported } = await getAdminPartnerById(normalizedId);
+    const adminService = createAdminServiceClient();
+    const [rateRes, { item, supported }] = await Promise.all([
+      checkAdminWriteRateLimit(admin.id, adminService),
+      getAdminPartnerById(normalizedId),
+    ]);
+
+    if (!rateRes.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "تم تجاوز الحد المسموح من العمليات مؤقتًا. يرجى المحاولة لاحقًا.",
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rateRes.retryAfterSeconds) },
+        }
+      );
+    }
+
     if (!supported) {
       return NextResponse.json(
         {
@@ -566,22 +597,6 @@ export async function DELETE(
           message: `معرّف التأكيد غير مطابق. اكتب ${item.id} بالضبط لإتمام الحذف النهائي.`,
         },
         { status: 400 }
-      );
-    }
-
-    const adminService = createAdminServiceClient();
-    const rateRes = await checkAdminWriteRateLimit(admin.id, adminService);
-    if (!rateRes.allowed) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "تم تجاوز الحد المسموح من العمليات مؤقتًا. يرجى المحاولة لاحقًا.",
-        },
-        {
-          status: 429,
-          headers: { "Retry-After": String(rateRes.retryAfterSeconds) },
-        }
       );
     }
 
@@ -621,7 +636,9 @@ export async function DELETE(
       },
     });
 
-    revalidatePartnersCache();
+    after(() => {
+      revalidatePartnersCache();
+    });
 
     return NextResponse.json({
       success: true,

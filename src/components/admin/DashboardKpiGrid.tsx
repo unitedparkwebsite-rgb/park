@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { animate, motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
   CheckCircle2,
@@ -17,6 +16,7 @@ import type {
   WeekDelta,
 } from "@/lib/supabase/admin-dashboard-insights";
 import { formatRequestsCountAr } from "@/components/admin/admin-formatters";
+import "./dashboard-kpi.css";
 
 function CountUpNumber({
   value,
@@ -25,21 +25,38 @@ function CountUpNumber({
   value: number;
   className: string;
 }) {
-  const prefersReduced = useReducedMotion();
   const [display, setDisplay] = useState<number>(value);
 
   useEffect(() => {
-    if (prefersReduced) {
+    if (
+      typeof window === "undefined" ||
+      value === 0 ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       setDisplay(value);
       return;
     }
-    const controls = animate(0, value, {
-      duration: 0.65,
-      ease: [0.16, 1, 0.3, 1],
-      onUpdate: (latest) => setDisplay(Math.round(latest)),
-    });
-    return () => controls.stop();
-  }, [value, prefersReduced]);
+
+    let rafId = 0;
+    const durationMs = 650;
+    const startTime = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / durationMs);
+      // Cubic ease-out matching smooth count-up feel
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(eased * value));
+      if (progress < 1) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [value]);
 
   return (
     <span className={`tabular-nums inline-block ${className}`}>{display}</span>
@@ -151,8 +168,6 @@ export function DashboardKpiGrid({
   stats: DashboardStats;
   insights: DashboardInsights;
 }) {
-  const prefersReduced = useReducedMotion();
-
   const cards = [
     {
       id: "total",
@@ -258,16 +273,10 @@ export function DashboardKpiGrid({
         const baseCardClass = `relative overflow-hidden bg-white rounded-md border p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${card.borderClass}`;
 
         return (
-          <motion.div
+          <div
             key={card.id}
-            initial={prefersReduced ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: prefersReduced ? 0 : 0.22,
-              delay: prefersReduced ? 0 : index * 0.045,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            className="h-full"
+            style={{ animationDelay: `${index * 45}ms` }}
+            className="h-full admin-kpi-card-enter"
           >
             {card.href ? (
               <Link
@@ -288,7 +297,7 @@ export function DashboardKpiGrid({
                 {inner}
               </div>
             )}
-          </motion.div>
+          </div>
         );
       })}
     </div>

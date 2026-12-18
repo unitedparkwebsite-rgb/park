@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createServerClientSSR, createAdminServiceClient } from "@/lib/supabase/server-ssr";
 
@@ -10,12 +11,7 @@ export interface AdminUser {
   created_at: string;
 }
 
-/**
- * Validates the current session and checks whether the authenticated user
- * is an authorized, active administrator in public.admin_users.
- * Returns the admin record or null.
- */
-export async function getAuthenticatedAdmin(): Promise<AdminUser | null> {
+const getAuthenticatedAdminCached = cache(async (): Promise<AdminUser | null> => {
   try {
     const supabase = await createServerClientSSR();
     const {
@@ -45,6 +41,15 @@ export async function getAuthenticatedAdmin(): Promise<AdminUser | null> {
     console.error("[AdminAuth] Verification error:", err);
     return null;
   }
+});
+
+/**
+ * Validates the current session and checks whether the authenticated user
+ * is an authorized, active administrator in public.admin_users.
+ * Memoized per request via React.cache to avoid duplicate Supabase network calls.
+ */
+export async function getAuthenticatedAdmin(): Promise<AdminUser | null> {
+  return getAuthenticatedAdminCached();
 }
 
 /**

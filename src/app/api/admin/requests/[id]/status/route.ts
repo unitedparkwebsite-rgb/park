@@ -101,36 +101,40 @@ export async function PATCH(
       );
     }
 
-    // 4. Record audit trail in request_status_logs
-    try {
-      const { error: auditErr } = await adminService.from("request_status_logs").insert({
-        request_id: id,
-        previous_status: previousStatus,
-        new_status: newStatus,
-        changed_by: admin.id,
-        changed_by_email: admin.email,
-        notes: notes || null,
-      });
-      if (auditErr) {
-        console.warn("[Audit Log Warning]:", auditErr);
-      }
-    } catch (auditErr) {
-      console.warn("[Audit Log Warning]:", auditErr);
-    }
-
-    // Best-effort mirror to Phase B unified admin_audit_log (gracefully skipped pre-migration)
-    await recordAdminAuditLog(adminService, {
-      actorEmail: admin.email,
-      actorRole: admin.role,
-      action: "status_changed",
-      requestId: id,
-      requestRef: currentReq.request_number,
-      details: {
-        previous_status: previousStatus,
-        new_status: newStatus,
-        notes: notes || null,
-      },
-    });
+    // 4. Record audit trail in request_status_logs and Phase B admin_audit_log in parallel
+    await Promise.all([
+      (async () => {
+        try {
+          const { error: auditErr } = await adminService
+            .from("request_status_logs")
+            .insert({
+              request_id: id,
+              previous_status: previousStatus,
+              new_status: newStatus,
+              changed_by: admin.id,
+              changed_by_email: admin.email,
+              notes: notes || null,
+            });
+          if (auditErr) {
+            console.warn("[Audit Log Warning]:", auditErr);
+          }
+        } catch (auditErr) {
+          console.warn("[Audit Log Warning]:", auditErr);
+        }
+      })(),
+      recordAdminAuditLog(adminService, {
+        actorEmail: admin.email,
+        actorRole: admin.role,
+        action: "status_changed",
+        requestId: id,
+        requestRef: currentReq.request_number,
+        details: {
+          previous_status: previousStatus,
+          new_status: newStatus,
+          notes: notes || null,
+        },
+      }),
+    ]);
 
     return NextResponse.json({
       success: true,

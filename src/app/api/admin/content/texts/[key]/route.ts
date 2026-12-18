@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/supabase/admin-auth";
 import { createAdminServiceClient } from "@/lib/supabase/server-ssr";
 import {
@@ -108,16 +108,21 @@ export async function PUT(
         );
       }
 
-      await recordAdminAuditLog(adminService, {
-        actorEmail: admin.email,
-        actorRole: admin.role,
-        action: "text_reset",
-        requestId: null,
-        requestRef: `site_text:${validation.definition.key}`,
-        details: { key: validation.definition.key },
+      after(async () => {
+        try {
+          await recordAdminAuditLog(adminService, {
+            actorEmail: admin.email,
+            actorRole: admin.role,
+            action: "text_reset",
+            requestId: null,
+            requestRef: `site_text:${validation.definition.key}`,
+            details: { key: validation.definition.key },
+          });
+        } catch (err) {
+          console.warn("[SiteText Reset Audit after() Error]:", err);
+        }
+        revalidateSiteTextsCache();
       });
-
-      revalidateSiteTextsCache();
 
       return NextResponse.json({
         success: true,
@@ -156,20 +161,25 @@ export async function PUT(
       );
     }
 
-    await recordAdminAuditLog(adminService, {
-      actorEmail: admin.email,
-      actorRole: admin.role,
-      action: "text_updated",
-      requestId: null,
-      requestRef: `site_text:${validation.definition.key}`,
-      details: {
-        key: validation.definition.key,
-        updated_ar: validation.valueAr !== null,
-        updated_en: validation.valueEn !== null,
-      },
+    after(async () => {
+      try {
+        await recordAdminAuditLog(adminService, {
+          actorEmail: admin.email,
+          actorRole: admin.role,
+          action: "text_updated",
+          requestId: null,
+          requestRef: `site_text:${validation.definition.key}`,
+          details: {
+            key: validation.definition.key,
+            updated_ar: validation.valueAr !== null,
+            updated_en: validation.valueEn !== null,
+          },
+        });
+      } catch (err) {
+        console.warn("[SiteText Update Audit after() Error]:", err);
+      }
+      revalidateSiteTextsCache();
     });
-
-    revalidateSiteTextsCache();
 
     return NextResponse.json({
       success: true,
@@ -264,16 +274,21 @@ export async function DELETE(
       );
     }
 
-    await recordAdminAuditLog(adminService, {
-      actorEmail: admin.email,
-      actorRole: admin.role,
-      action: "text_reset",
-      requestId: null,
-      requestRef: `site_text:${def.key}`,
-      details: { key: def.key },
+    after(async () => {
+      try {
+        await recordAdminAuditLog(adminService, {
+          actorEmail: admin.email,
+          actorRole: admin.role,
+          action: "text_reset",
+          requestId: null,
+          requestRef: `site_text:${def.key}`,
+          details: { key: def.key },
+        });
+      } catch (err) {
+        console.warn("[SiteText Delete Audit after() Error]:", err);
+      }
+      revalidateSiteTextsCache();
     });
-
-    revalidateSiteTextsCache();
 
     return NextResponse.json({
       success: true,

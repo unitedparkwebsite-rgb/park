@@ -343,6 +343,81 @@ export async function getAdminSiteContent(): Promise<AdminSiteContentState> {
   };
 }
 
+export interface AdminSiteContentSummary {
+  contactSupported: boolean;
+  socialSupported: boolean;
+  unifiedPhone: string;
+  activeSocialCount: number;
+  updatedAt: string | null;
+}
+
+/**
+ * Lightweight server-only summary reader for /admin/content hub card.
+ * Fetches only unified_phone, updated_at, and social is_active flags.
+ */
+export async function getAdminSiteContentSummary(): Promise<AdminSiteContentSummary> {
+  const defaultActiveCount = DEFAULT_ADMIN_SOCIAL_LINKS.filter(
+    (s) => s.isActive
+  ).length;
+
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !process.env.SUPABASE_SERVICE_ROLE_KEY
+  ) {
+    return {
+      contactSupported: false,
+      socialSupported: false,
+      unifiedPhone: DEFAULT_CONTACT_CONTENT.unifiedPhone,
+      activeSocialCount: defaultActiveCount,
+      updatedAt: null,
+    };
+  }
+
+  const adminService = createAdminServiceClient();
+  const [contactRes, socialRes] = await Promise.all([
+    adminService
+      .from("site_contact_settings")
+      .select("unified_phone, updated_at")
+      .eq("id", "default")
+      .maybeSingle(),
+    adminService.from("site_social_links").select("is_active"),
+  ]);
+
+  const contactSupported =
+    !contactRes.error || !isSchemaMissingError(contactRes.error);
+  const socialSupported =
+    !socialRes.error || !isSchemaMissingError(socialRes.error);
+
+  const contactRow = contactRes.data as
+    | { unified_phone?: unknown; updated_at?: unknown }
+    | null;
+  const unifiedPhone =
+    contactSupported && !contactRes.error && contactRow
+      ? strOrFallback(
+          contactRow.unified_phone,
+          DEFAULT_CONTACT_CONTENT.unifiedPhone
+        )
+      : DEFAULT_CONTACT_CONTENT.unifiedPhone;
+
+  const socialRows =
+    (socialRes.data as Array<{ is_active?: unknown }> | null) ?? [];
+  const activeSocialCount =
+    !socialSupported || Boolean(socialRes.error) || socialRows.length === 0
+      ? defaultActiveCount
+      : socialRows.filter((r) => r.is_active !== false).length;
+
+  return {
+    contactSupported,
+    socialSupported,
+    unifiedPhone,
+    activeSocialCount,
+    updatedAt:
+      contactRow && typeof contactRow.updated_at === "string"
+        ? contactRow.updated_at
+        : null,
+  };
+}
+
 /**
  * Purges cached site content tag and revalidates all bilingual routes displaying
  * contact or social link information.
@@ -354,20 +429,9 @@ export function revalidateSiteContentCache(): void {
     console.warn("[revalidateTag Warning]:", err);
   }
 
-  for (const [path, type] of [
-    ["/ar", "layout"],
-    ["/en", "layout"],
-    ["/ar/contact", "page"],
-    ["/en/contact", "page"],
-    ["/ar/request-service", "page"],
-    ["/en/request-service", "page"],
-    ["/ar/about", "page"],
-    ["/en/about", "page"],
-  ] as const) {
-    try {
-      revalidatePath(path, type);
-    } catch (err) {
-      console.warn("[revalidatePath Warning]:", path, err);
-    }
+  try {
+    revalidatePath("/[locale]", "layout");
+  } catch (err) {
+    console.warn("[revalidatePath Warning]:", "/[locale]", err);
   }
 }

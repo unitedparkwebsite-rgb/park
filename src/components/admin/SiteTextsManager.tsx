@@ -30,7 +30,7 @@ import {
   type AdminSiteTextItem,
   type SiteTextGroup,
   type SiteTextVar,
-} from "@/lib/validations/site-texts";
+} from "@/lib/validations/site-texts-client";
 import { formatGregorianDateAr } from "@/components/admin/admin-formatters";
 
 const MIGRATION_REQUIRED_MESSAGE = "هذه الميزة تحتاج تحديث قاعدة البيانات";

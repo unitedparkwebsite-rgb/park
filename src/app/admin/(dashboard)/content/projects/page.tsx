@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { requireAdmin } from "@/lib/supabase/admin-auth";
 import { getAdminProjectsState } from "@/lib/supabase/projects";
+import { toAdminProjectListItem } from "@/lib/validations/projects-cms";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { ProjectsAdminList } from "@/components/admin/ProjectsAdminList";
 
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 export default async function AdminProjectsPage() {
   const admin = await requireAdmin();
   const state = await getAdminProjectsState();
+  const listItems = state.items.map(toAdminProjectListItem);
 
   return (
     <div>
@@ -47,7 +49,7 @@ export default async function AdminProjectsPage() {
 
       <div className="p-4 sm:p-6 max-w-7xl mx-auto">
         <ProjectsAdminList
-          initialItems={state.items}
+          initialItems={listItems}
           supported={state.supported}
           totalPublicCount={state.totalPublicCount}
           originalCount={state.originalCount}

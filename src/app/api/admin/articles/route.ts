@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/supabase/admin-auth";
 import { createAdminServiceClient } from "@/lib/supabase/server-ssr";
 import {
@@ -97,7 +97,12 @@ export async function POST(req: NextRequest) {
     }
 
     const adminService = createAdminServiceClient();
-    const rateRes = await checkAdminWriteRateLimit(admin.id, adminService);
+    const [rateRes, { data: existingSlugsRows, error: slugErr }] =
+      await Promise.all([
+        checkAdminWriteRateLimit(admin.id, adminService),
+        adminService.from("articles").select("slug"),
+      ]);
+
     if (!rateRes.allowed) {
       return NextResponse.json(
         {
@@ -110,10 +115,6 @@ export async function POST(req: NextRequest) {
         }
       );
     }
-
-    const { data: existingSlugsRows, error: slugErr } = await adminService
-      .from("articles")
-      .select("slug");
 
     if (slugErr) {
       if (isArticlesSchemaMissingError(slugErr)) {
@@ -193,31 +194,39 @@ export async function POST(req: NextRequest) {
 
     const article = mapArticleRow(insertedRow as Record<string, unknown>);
 
-    await recordAdminAuditLog(adminService, {
-      actorEmail: admin.email,
-      actorRole: admin.role,
-      action: "article_created",
-      requestId: null,
-      requestRef: `article:${uniqueSlug}`,
-      details: {
-        article_id: insertedRow.id,
-        slug: uniqueSlug,
-        status: data.status,
-      },
-    });
-
-    if (data.status === "published") {
-      await recordAdminAuditLog(adminService, {
+    const auditTasks = [
+      recordAdminAuditLog(adminService, {
         actorEmail: admin.email,
         actorRole: admin.role,
-        action: "article_published",
+        action: "article_created",
         requestId: null,
         requestRef: `article:${uniqueSlug}`,
-        details: { article_id: insertedRow.id, slug: uniqueSlug },
-      });
+        details: {
+          article_id: insertedRow.id,
+          slug: uniqueSlug,
+          status: data.status,
+        },
+      }),
+    ];
+
+    if (data.status === "published") {
+      auditTasks.push(
+        recordAdminAuditLog(adminService, {
+          actorEmail: admin.email,
+          actorRole: admin.role,
+          action: "article_published",
+          requestId: null,
+          requestRef: `article:${uniqueSlug}`,
+          details: { article_id: insertedRow.id, slug: uniqueSlug },
+        })
+      );
     }
 
-    revalidateArticlesCache([uniqueSlug]);
+    await Promise.all(auditTasks);
+
+    after(() => {
+      revalidateArticlesCache([uniqueSlug]);
+    });
 
     return NextResponse.json(
       {

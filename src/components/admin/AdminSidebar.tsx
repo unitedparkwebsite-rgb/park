@@ -18,9 +18,11 @@ import { AdminUser } from "@/lib/supabase/admin-auth";
 export function AdminSidebar({
   admin,
   newRequestsCount = 0,
+  requestsBadge,
 }: {
   admin: AdminUser;
   newRequestsCount?: number;
+  requestsBadge?: React.ReactNode;
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -116,11 +118,13 @@ export function AdminSidebar({
                 <span>{item.label}</span>
               </div>
               <div className="flex items-center gap-1.5">
-                {item.badge !== null && (
-                  <span className="inline-flex items-center justify-center min-w-[22px] px-1.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500 text-white tabular-nums">
-                    {item.badge}
-                  </span>
-                )}
+                {item.href === "/admin/requests" && requestsBadge !== undefined
+                  ? requestsBadge
+                  : item.badge !== null && (
+                      <span className="inline-flex items-center justify-center min-w-[22px] px-1.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500 text-white tabular-nums">
+                        {item.badge}
+                      </span>
+                    )}
                 <ChevronLeft className="h-3.5 w-3.5 opacity-60" />
               </div>
             </Link>

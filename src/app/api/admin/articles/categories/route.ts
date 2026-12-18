@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/supabase/admin-auth";
 import { createAdminServiceClient } from "@/lib/supabase/server-ssr";
 import {
@@ -88,7 +88,11 @@ export async function POST(req: NextRequest) {
     }
 
     const adminService = createAdminServiceClient();
-    const rateRes = await checkAdminWriteRateLimit(admin.id, adminService);
+    const [rateRes, { data: existingCats, error: listErr }] = await Promise.all([
+      checkAdminWriteRateLimit(admin.id, adminService),
+      adminService.from("article_categories").select("slug"),
+    ]);
+
     if (!rateRes.allowed) {
       return NextResponse.json(
         {
@@ -101,10 +105,6 @@ export async function POST(req: NextRequest) {
         }
       );
     }
-
-    const { data: existingCats, error: listErr } = await adminService
-      .from("article_categories")
-      .select("slug");
 
     if (listErr) {
       if (isArticlesSchemaMissingError(listErr)) {
@@ -160,21 +160,26 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await recordAdminAuditLog(adminService, {
-      actorEmail: admin.email,
-      actorRole: admin.role,
-      action: "article_category_created",
-      requestId: null,
-      requestRef: `article_category:${uniqueSlug}`,
-      details: {
-        category_id: inserted.id,
-        slug: uniqueSlug,
-        name_ar: inserted.name_ar,
-        name_en: inserted.name_en,
-      },
+    after(async () => {
+      try {
+        await recordAdminAuditLog(adminService, {
+          actorEmail: admin.email,
+          actorRole: admin.role,
+          action: "article_category_created",
+          requestId: null,
+          requestRef: `article_category:${uniqueSlug}`,
+          details: {
+            category_id: inserted.id,
+            slug: uniqueSlug,
+            name_ar: inserted.name_ar,
+            name_en: inserted.name_en,
+          },
+        });
+      } catch (err) {
+        console.warn("[Article Category Audit after() Error]:", err);
+      }
+      revalidateArticlesCache();
     });
-
-    revalidateArticlesCache();
 
     return NextResponse.json(
       {

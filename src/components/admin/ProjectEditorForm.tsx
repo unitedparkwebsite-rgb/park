@@ -24,18 +24,20 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import type {
+  ApplicationCategory,
+  CityKey,
+  ProjectImageAsset,
+  ProjectRecord,
+  ProjectSectorCategory,
+  WorkScopeCategory,
+} from "@/data/projects";
 import {
   APPLICATION_LABELS,
   CITY_LABELS,
   SECTOR_CATEGORY_LABELS,
   WORK_SCOPE_LABELS,
-  type ApplicationCategory,
-  type CityKey,
-  type ProjectImageAsset,
-  type ProjectRecord,
-  type ProjectSectorCategory,
-  type WorkScopeCategory,
-} from "@/data/projects";
+} from "@/lib/validations/project-labels";
 import {
   formatNonJsonHttpError,
   parseSafeApiResponse,

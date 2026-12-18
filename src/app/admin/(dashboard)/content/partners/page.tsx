@@ -4,6 +4,7 @@ import { ArrowRight, ExternalLink } from "lucide-react";
 import { requireAdmin } from "@/lib/supabase/admin-auth";
 import { canManageRequests } from "@/lib/supabase/admin-phase-b";
 import { getAdminPartnersState } from "@/lib/supabase/partners";
+import { toAdminPartnerListItem } from "@/lib/validations/partners-cms";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { PartnersAdminList } from "@/components/admin/PartnersAdminList";
 
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 export default async function AdminPartnersPage() {
   const admin = await requireAdmin();
   const state = await getAdminPartnersState();
+  const listItems = state.items.map(toAdminPartnerListItem);
 
   return (
     <div>
@@ -47,7 +49,7 @@ export default async function AdminPartnersPage() {
       />
 
       <PartnersAdminList
-        initialItems={state.items}
+        initialItems={listItems}
         supported={state.supported}
         totalPublicCount={state.totalPublicCount}
         originalCount={state.originalCount}

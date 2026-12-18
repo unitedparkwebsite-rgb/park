@@ -1,5 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+
+let cachedAdminServiceClient: SupabaseClient | null = null;
+let cachedAdminServiceKey: string | null = null;
 
 /**
  * Creates a Supabase client scoped to the current user's request cookies.
@@ -33,11 +37,11 @@ export async function createServerClientSSR() {
 }
 
 /**
- * Creates an administrative client with the service role key.
- * Used strictly on the server for verified admin operations (e.g. generating signed URLs,
- * checking admin user records, or inserting audit logs).
+ * Returns a module-level singleton administrative client using the service role key.
+ * Stateless (no cookies, persistSession=false, autoRefreshToken=false).
+ * Used strictly on the server for verified admin operations and public cached reads.
  */
-export function createAdminServiceClient() {
+export function createAdminServiceClient(): SupabaseClient {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -45,12 +49,19 @@ export function createAdminServiceClient() {
     throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
   }
 
-  return createServerClient(supabaseUrl, serviceKey, {
-    cookies: {
-      getAll() {
-        return [];
-      },
-      setAll() {},
+  const cacheKey = `${supabaseUrl}::${serviceKey}`;
+  if (cachedAdminServiceClient && cachedAdminServiceKey === cacheKey) {
+    return cachedAdminServiceClient;
+  }
+
+  cachedAdminServiceClient = createClient(supabaseUrl, serviceKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
     },
   });
+  cachedAdminServiceKey = cacheKey;
+
+  return cachedAdminServiceClient;
 }
