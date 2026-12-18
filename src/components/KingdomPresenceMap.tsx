@@ -27,6 +27,10 @@ import {
 
 interface KingdomPresenceMapProps {
   locale: Locale;
+  sectionTexts?: {
+    title?: string;
+    paragraph?: string;
+  };
 }
 
 const BASE_CAM_TARGET = new THREE.Vector3(0, -0.6, 0.35);
@@ -40,7 +44,10 @@ const computeSvgPercentPosition = (hub: HubPoint) => {
   };
 };
 
-export function KingdomPresenceMap({ locale }: KingdomPresenceMapProps) {
+export function KingdomPresenceMap({
+  locale,
+  sectionTexts,
+}: KingdomPresenceMapProps) {
   const isRtl = locale === "ar";
   const [selectedHub, setSelectedHub] = useState<HubPoint>(KSA_HUBS[0]); // Default to Jeddah HQ
   const [hoveredHub, setHoveredHub] = useState<HubPoint | null>(null);
@@ -363,14 +370,16 @@ export function KingdomPresenceMap({ locale }: KingdomPresenceMapProps) {
               <span>{isRtl ? "تواجدنا في أنحاء المملكة" : "KINGDOM-WIDE PRESENCE"}</span>
             </div>
             <h2 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-4xl">
-              {isRtl
-                ? "نخدم مختلف مناطق ومشاريع المملكة العربية السعودية"
-                : "Serving Key Infrastructure Projects Across Saudi Arabia"}
+              {sectionTexts?.title ??
+                (isRtl
+                  ? "نخدم مختلف مناطق ومشاريع المملكة العربية السعودية"
+                  : "Serving Key Infrastructure Projects Across Saudi Arabia")}
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-              {isRtl
-                ? "منظومة هندسية وتشغيلية متكاملة تنطلق من مقرنا الرئيسي بجدة، وتغطي المشاريع الاستراتيجية والتجارية والصناعية في شتى مناطق المملكة وفق أعلى المعايير المعتمدة."
-                : "An integrated engineering and supply network originating from our Corporate HQ in Jeddah, serving strategic, commercial, and industrial sites across Saudi Arabia."}
+              {sectionTexts?.paragraph ??
+                (isRtl
+                  ? "منظومة هندسية وتشغيلية متكاملة تنطلق من مقرنا الرئيسي بجدة، وتغطي المشاريع الاستراتيجية والتجارية والصناعية في شتى مناطق المملكة وفق أعلى المعايير المعتمدة."
+                  : "An integrated engineering and supply network originating from our Corporate HQ in Jeddah, serving strategic, commercial, and industrial sites across Saudi Arabia.")}
             </p>
           </div>
 

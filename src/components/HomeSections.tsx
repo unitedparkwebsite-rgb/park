@@ -20,6 +20,11 @@ import {
 import { resolveProjectImageSrc } from "@/lib/validations/projects-cms";
 import { resolvePartnerImageSrc } from "@/lib/validations/partners-cms";
 import {
+  getDefaultSiteTextsMap,
+  type ResolvedSiteTextsMap,
+  type SiteTextKey,
+} from "@/lib/validations/site-texts";
+import {
   Reveal,
   StaggerContainer,
   StaggerItem,
@@ -30,17 +35,38 @@ import {
   SectorInteractiveCard,
 } from "@/components/SectorCardVisual";
 
+const SECTOR_TEXT_KEYS: Record<
+  string,
+  { tagline: SiteTextKey; description: SiteTextKey }
+> = {
+  "park-pumps": {
+    tagline: "sectors.pumps_tagline",
+    description: "sectors.pumps_description",
+  },
+  "park-contracting": {
+    tagline: "sectors.contracting_tagline",
+    description: "sectors.contracting_description",
+  },
+  "park-real-estate": {
+    tagline: "sectors.real_estate_tagline",
+    description: "sectors.real_estate_description",
+  },
+};
+
 export function HomeSections({
   locale,
   projects = PROJECTS,
   clients = CLIENTS,
   partners = PARTNERS,
+  texts,
 }: {
   locale: Locale;
   projects?: ProjectRecord[];
   clients?: readonly ClientInfo[];
   partners?: readonly PartnerInfo[];
+  texts?: ResolvedSiteTextsMap;
 }) {
+  const t = texts ?? getDefaultSiteTextsMap();
   const isRtl = locale === "ar";
   const copy = UI_COPY[locale];
   const Arrow = isRtl ? ArrowLeft : ArrowRight;
@@ -69,13 +95,11 @@ export function HomeSections({
                   1989
                 </span>
                 <span className="text-sm font-medium text-[#767E80]">
-                  {isRtl ? "تأسست في جدة · تغطية شاملة لكافة مناطق المملكة" : "Founded in Jeddah · Nationwide Coverage"}
+                  {t["home.heritage_caption"][locale]}
                 </span>
               </div>
               <p className="mt-5 text-sm leading-relaxed text-[#465466]">
-                {isRtl
-                  ? "تخدم مجموعة بارك المتحدة عملاءها عبر مقرها الرئيسي بجدة وفرعها بالرياض وورشتي الصيانة المركزية بمكة المكرمة والرياض، مع تغطية هندسية وميدانية للمنطقة الشرقية وكافة مناطق المملكة."
-                  : "United Park Group serves clients from its corporate headquarters in Jeddah, Riyadh branch, and central maintenance workshops in Makkah and Riyadh, with field engineering coverage across the Eastern Province and all Saudi regions."}
+                {t["home.heritage_paragraph"][locale]}
               </p>
 
               {/* Verified Locations Badges */}
@@ -124,10 +148,10 @@ export function HomeSections({
                 {isRtl ? "الهوية والرؤية" : "IDENTITY & VISION"}
               </p>
               <h2 className="mt-4 text-2xl font-semibold leading-snug tracking-tight text-[#0F2036] sm:text-3xl">
-                {isRtl ? COMPANY_INFO.nameAr : COMPANY_INFO.nameEn}
+                {t["home.identity_title"][locale]}
               </h2>
               <p className="mt-4 text-sm leading-[1.85] text-[#465466]">
-                {isRtl ? COMPANY_INFO.whoWeAreAr : COMPANY_INFO.whoWeAreEn}
+                {t["home.identity_paragraph"][locale]}
               </p>
               <div className="mt-7 grid grid-cols-1 gap-5 border-t border-[#DCE1E8] pt-7 sm:grid-cols-2">
                 <div className="border border-transparent p-3 transition-colors hover:border-[#DCE1E8] hover:bg-[#F7F8FA]/60">
@@ -135,7 +159,7 @@ export function HomeSections({
                     {isRtl ? "الرؤية" : "VISION"}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-[#0F2036]">
-                    {isRtl ? COMPANY_INFO.visionAr : COMPANY_INFO.visionEn}
+                    {t["home.vision"][locale]}
                   </p>
                 </div>
                 <div className="border border-transparent p-3 transition-colors hover:border-[#DCE1E8] hover:bg-[#F7F8FA]/60">
@@ -143,7 +167,7 @@ export function HomeSections({
                     {isRtl ? "الرسالة" : "MISSION"}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-[#0F2036]">
-                    {isRtl ? COMPANY_INFO.missionAr : COMPANY_INFO.missionEn}
+                    {t["home.mission"][locale]}
                   </p>
                 </div>
               </div>
@@ -162,9 +186,7 @@ export function HomeSections({
                   {isRtl ? "قطاعات الأعمال التخصصية" : "SPECIALIZED BUSINESS SECTORS"}
                 </p>
                 <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#0F2036] sm:text-4xl">
-                  {isRtl
-                    ? "القطاعات الثلاثة لمجموعة بارك المتحدة"
-                    : "The Three Pillars of United Park Group"}
+                  {t["home.sectors_title"][locale]}
                 </h2>
               </div>
               <span className="font-mono-tech text-xs text-[#767E80]">
@@ -201,10 +223,18 @@ export function HomeSections({
                   {/* Description & Highlights */}
                   <div className="flex flex-col justify-center border-b border-[#DCE1E8] p-6 sm:p-8 lg:col-span-5 lg:border-b-0 lg:border-e">
                     <p className="text-[15px] font-medium leading-relaxed text-[#0F2036]">
-                      {isRtl ? sector.taglineAr : sector.taglineEn}
+                      {SECTOR_TEXT_KEYS[sector.id]
+                        ? t[SECTOR_TEXT_KEYS[sector.id].tagline][locale]
+                        : isRtl
+                          ? sector.taglineAr
+                          : sector.taglineEn}
                     </p>
                     <p className="mt-3 text-sm leading-relaxed text-[#465466]">
-                      {isRtl ? sector.descriptionAr : sector.descriptionEn}
+                      {SECTOR_TEXT_KEYS[sector.id]
+                        ? t[SECTOR_TEXT_KEYS[sector.id].description][locale]
+                        : isRtl
+                          ? sector.descriptionAr
+                          : sector.descriptionEn}
                     </p>
                     <ul className="mt-5 grid grid-cols-1 gap-2 border-t border-[#DCE1E8]/80 pt-4 text-xs text-[#465466]">
                       {(isRtl ? sector.highlightsAr : sector.highlightsEn).map(
@@ -250,7 +280,13 @@ export function HomeSections({
       </section>
 
       {/* 3. KINGDOM PRESENCE & NATIONWIDE REACH (3D ISOMETRIC SAUDI ARABIA MAP) */}
-      <KingdomPresenceMap locale={locale} />
+      <KingdomPresenceMap
+        locale={locale}
+        sectionTexts={{
+          title: t["home.presence_title"][locale],
+          paragraph: t["home.presence_paragraph"][locale],
+        }}
+      />
 
       {/* 4. ENGINEERING APPLICATIONS MATRIX */}
       <section className="overflow-hidden bg-[#0F2036] bg-architectural-grid-dark py-14 text-white sm:py-24">
@@ -313,9 +349,7 @@ export function HomeSections({
                   {isRtl ? "سجل الإنجازات المختارة" : "FEATURED PROJECTS"}
                 </p>
                 <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#0F2036] sm:text-4xl">
-                  {isRtl
-                    ? "مشاريع بارزة من سجل المجموعة"
-                    : "Selected Landmark Installations Across Saudi Arabia"}
+                  {t["home.projects_title"][locale]}
                 </h2>
               </div>
               <Link
@@ -478,13 +512,11 @@ export function HomeSections({
                   {isRtl ? "العملاء والجهات والمطورون" : "INSTITUTIONAL CLIENTS & PROJECT DESTINATIONS"}
                 </p>
                 <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#0F2036] sm:text-4xl">
-                  {isRtl
-                    ? "شراكات واعتمادات هندسية لدى كبرى الجهات الوطنية"
-                    : "Serving & Approved Across Saudi Arabia's Premier Institutions"}
+                  {t["home.clients_title"][locale]}
                 </h2>
               </div>
               <p className="font-mono-tech text-xs text-[#767E80]">
-                {isRtl ? "جهات حكومية ومؤسسات وطنية كبرى" : "TIER-1 CORPORATE & PUBLIC ENTITIES"}
+                {t["home.clients_note"][locale]}
               </p>
             </div>
           </Reveal>
@@ -552,9 +584,7 @@ export function HomeSections({
                   {isRtl ? "علامات التصنيع وتقنيات الضخ" : "MANUFACTURING & TECHNICAL BRANDS"}
                 </p>
                 <h2 className="mt-2 text-2xl font-semibold text-[#0F2036] sm:text-3xl">
-                  {isRtl
-                    ? "علامات التصنيع وتقنيات الضخ والتحكم العالمية"
-                    : "Global Pumping, Fire Protection & Control Brands"}
+                  {t["home.brands_title"][locale]}
                 </h2>
               </div>
               <Link
@@ -622,9 +652,7 @@ export function HomeSections({
                 {isRtl ? "منهجية الخدمة والدعم الميداني" : "ENGINEERING COMMITMENTS"}
               </p>
               <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#0F2036]">
-                {isRtl
-                  ? "التزام متكامل من الاستشارة الأولية وحتى خدمات ما بعد البيع"
-                  : "Lifecycle Engineering from Assessment to Field Support"}
+                {t["home.methodology_title"][locale]}
               </h2>
             </div>
           </Reveal>

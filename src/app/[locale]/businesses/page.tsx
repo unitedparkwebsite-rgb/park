@@ -6,6 +6,28 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { SubpageHeader } from "@/components/SubpageHeader";
 import { GROUP_SECTORS } from "@/data/company";
 import { isValidLocale } from "@/lib/i18n";
+import { getSiteTexts } from "@/lib/supabase/site-texts";
+import type { SiteTextKey } from "@/lib/validations/site-texts";
+
+export const revalidate = 300;
+
+const SECTOR_TEXT_KEYS: Record<
+  string,
+  { tagline: SiteTextKey; description: SiteTextKey }
+> = {
+  "park-pumps": {
+    tagline: "sectors.pumps_tagline",
+    description: "sectors.pumps_description",
+  },
+  "park-contracting": {
+    tagline: "sectors.contracting_tagline",
+    description: "sectors.contracting_description",
+  },
+  "park-real-estate": {
+    tagline: "sectors.real_estate_tagline",
+    description: "sectors.real_estate_description",
+  },
+};
 
 export async function generateMetadata({
   params,
@@ -30,6 +52,7 @@ export default async function BusinessesPage({
   if (!isValidLocale(locale)) notFound();
   const isRtl = locale === "ar";
   const Arrow = isRtl ? ArrowLeft : ArrowRight;
+  const siteTexts = await getSiteTexts();
 
   return (
     <>
@@ -37,11 +60,7 @@ export default async function BusinessesPage({
         locale={locale}
         eyebrow={isRtl ? "قطاعات المجموعة" : "GROUP OPERATING SECTORS"}
         title={isRtl ? "قطاعات أعمالنا الثلاثة" : "Our Three Core Businesses"}
-        description={
-          isRtl
-            ? "تعمل مجموعة بارك المتحدة عبر ثلاثة قطاعات رئيسية متكاملة: شركة بارك لحلول وأنظمة ضخ المياه، شركة بارك للمقاولات العامة والإلكتروميكانيكا، وشركة بارك للاستثمار والتطوير العقاري."
-            : "United Park Group operates across three specialized, synergistic pillars: Park Water Pumping Solutions & Systems, Park General Contracting & Electromechanical, and Park Real Estate Investment & Development."
-        }
+        description={siteTexts["sectors.overview_description"][locale]}
         breadcrumbLabel={isRtl ? "قطاعاتنا" : "Our Businesses"}
         metaBadge="01 · 02 · 03"
       />
@@ -79,10 +98,18 @@ export default async function BusinessesPage({
                     {isRtl ? sector.nameEn : sector.nameAr}
                   </p>
                   <p className="mt-4 text-[15px] font-medium text-[#0F2036]">
-                    {isRtl ? sector.taglineAr : sector.taglineEn}
+                    {SECTOR_TEXT_KEYS[sector.id]
+                      ? siteTexts[SECTOR_TEXT_KEYS[sector.id].tagline][locale]
+                      : isRtl
+                        ? sector.taglineAr
+                        : sector.taglineEn}
                   </p>
                   <p className="mt-3 text-sm leading-relaxed text-[#465466]">
-                    {isRtl ? sector.descriptionAr : sector.descriptionEn}
+                    {SECTOR_TEXT_KEYS[sector.id]
+                      ? siteTexts[SECTOR_TEXT_KEYS[sector.id].description][locale]
+                      : isRtl
+                        ? sector.descriptionAr
+                        : sector.descriptionEn}
                   </p>
 
                   <ul className="mt-6 grid grid-cols-1 gap-2 border-t border-[#DCE1E8] pt-5 sm:grid-cols-2">
