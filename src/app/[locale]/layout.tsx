@@ -8,6 +8,7 @@ import { isValidLocale } from "@/lib/i18n";
 import { hasPublishedArticlesForLocale } from "@/lib/supabase/articles";
 import { getMergedProjects } from "@/lib/supabase/projects";
 import { getPublicSiteContent } from "@/lib/supabase/site-content";
+import { getSiteTexts } from "@/lib/supabase/site-texts";
 
 export function generateStaticParams() {
   return [{ locale: "ar" }, { locale: "en" }];
@@ -19,14 +20,11 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const isRtl = locale === "ar";
+  const loc = isValidLocale(locale) ? locale : "en";
+  const texts = await getSiteTexts();
   return {
-    title: isRtl
-      ? "مجموعة بارك المتحدة | أنظمة المضخات والمقاولات والتطوير العقاري"
-      : "United Park Group | Pumping Systems, Contracting & Real Estate",
-    description: isRtl
-      ? "مجموعة بارك المتحدة — حلول متكاملة لأنظمة الضخ ومعالجة المياه والمقاولات والتطوير العقاري في المملكة العربية السعودية منذ عام 1989."
-      : "United Park Group — Integrated pumping systems, water treatment, engineering contracting, and strategic real estate development in Saudi Arabia since 1989.",
+    title: texts["general.home_seo_title"][loc],
+    description: texts["general.home_seo_description"][loc],
     alternates: {
       languages: {
         ar: "/ar",
@@ -48,11 +46,12 @@ export default async function LocaleLayout({
     notFound();
   }
   const dir = locale === "ar" ? "rtl" : "ltr";
-  const [{ contact, socialLinks }, showArticlesNav, mergedProjects] =
+  const [{ contact, socialLinks }, showArticlesNav, mergedProjects, siteTexts] =
     await Promise.all([
       getPublicSiteContent(),
       hasPublishedArticlesForLocale(locale),
       getMergedProjects(),
+      getSiteTexts(),
     ]);
 
   return (
@@ -71,6 +70,7 @@ export default async function LocaleLayout({
           socialLinks={socialLinks}
           showArticlesNav={showArticlesNav}
           projectsCount={mergedProjects.length}
+          footerDescription={siteTexts["general.footer_description"][locale]}
         />
       </MotionProvider>
     </div>

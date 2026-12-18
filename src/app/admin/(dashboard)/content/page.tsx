@@ -6,6 +6,7 @@ import {
   Building2,
   ChevronLeft,
   ExternalLink,
+  FileText,
   Handshake,
   PhoneCall,
 } from "lucide-react";
@@ -15,6 +16,7 @@ import { getAdminArticlesSummary } from "@/lib/supabase/articles";
 import { getAdminPartnersSummary } from "@/lib/supabase/partners";
 import { getAdminProjectsSummary } from "@/lib/supabase/projects";
 import { getAdminSiteContent } from "@/lib/supabase/site-content";
+import { getAdminSiteTextsSummary } from "@/lib/supabase/site-texts";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { formatGregorianDateAr } from "@/components/admin/admin-formatters";
 
@@ -27,22 +29,25 @@ export const metadata: Metadata = {
 
 export default async function AdminContentHubPage() {
   const admin = await requireAdmin();
-  const [state, articlesSummary, projectsSummary, partnersSummary] =
+  const [state, articlesSummary, projectsSummary, partnersSummary, textsSummary] =
     await Promise.all([
       getAdminSiteContent(),
       getAdminArticlesSummary(),
       getAdminProjectsSummary(),
       getAdminPartnersSummary(),
+      getAdminSiteTextsSummary(),
     ]);
   const contactNeedsMigration = !state.contactSupported || !state.socialSupported;
   const articlesNeedsMigration = !articlesSummary.supported;
   const projectsNeedsMigration = !projectsSummary.supported;
   const partnersNeedsMigration = !partnersSummary.supported;
+  const textsNeedsMigration = !textsSummary.supported;
   const needsAnyMigration =
     contactNeedsMigration ||
     articlesNeedsMigration ||
     projectsNeedsMigration ||
-    partnersNeedsMigration;
+    partnersNeedsMigration ||
+    textsNeedsMigration;
   const activeSocialCount = state.socialLinks.filter((s) => s.isActive).length;
 
   return (
@@ -331,6 +336,69 @@ export default async function AdminContentHubPage() {
 
               <div className="pt-2 flex items-center justify-end gap-1.5 text-xs font-semibold text-[#244976]">
                 <span>فتح إدارة الشركاء والعملاء</span>
+                <ChevronLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform motion-reduce:transform-none" />
+              </div>
+            </div>
+          </Link>
+
+          {/* Card 5: Page Texts */}
+          <Link
+            href="/admin/content/texts"
+            className="group bg-white rounded-md border border-[#DCE1E8] p-5 shadow-xs hover:border-[#244976] hover:shadow-md transition-all duration-150 motion-reduce:transition-none flex flex-col justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244976]"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="h-10 w-10 rounded-full bg-[#EEF3F8] border border-[#DCE1E8] text-[#244976] flex items-center justify-center shrink-0">
+                  <FileText className="h-5 w-5" />
+                </div>
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                    textsNeedsMigration
+                      ? "bg-amber-50 text-amber-800 border-amber-200"
+                      : "bg-emerald-50 text-emerald-800 border-emerald-200"
+                  }`}
+                >
+                  {textsNeedsMigration ? "بانتظار SQL" : "مفعّل"}
+                </span>
+              </div>
+
+              <div>
+                <h2 className="text-sm font-bold text-[#0F2036] group-hover:text-[#244976] transition-colors">
+                  نصوص الصفحات
+                </h2>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  تعديل العناوين والفقرات الرئيسية في الرئيسية والقطاعات ومن نحن
+                  والفوتر وبيانات SEO باللغتين العربية والإنجليزية.
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-[#DCE1E8]/80 space-y-2">
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
+                <span>إجمالي النصوص القابلة للتعديل</span>
+                <span className="font-mono font-bold text-[#0F2036] tabular-nums">
+                  {textsSummary.totalCount}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
+                <span>النصوص المعدّلة حاليًا</span>
+                <span className="font-mono font-semibold text-[#244976] tabular-nums">
+                  {textsSummary.customizedCount}
+                </span>
+              </div>
+              {textsSummary.latestUpdatedAt && (
+                <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+                  <span>آخر تحديث</span>
+                  <span>
+                    {formatGregorianDateAr(textsSummary.latestUpdatedAt, {
+                      short: true,
+                    })}
+                  </span>
+                </div>
+              )}
+
+              <div className="pt-2 flex items-center justify-end gap-1.5 text-xs font-semibold text-[#244976]">
+                <span>فتح إدارة نصوص الصفحات</span>
                 <ChevronLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform motion-reduce:transform-none" />
               </div>
             </div>

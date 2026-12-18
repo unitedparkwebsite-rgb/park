@@ -18,6 +18,28 @@ import {
 import { isValidLocale } from "@/lib/i18n";
 import { getMergedProjects } from "@/lib/supabase/projects";
 import { getPublicSiteContent } from "@/lib/supabase/site-content";
+import { getSiteTexts } from "@/lib/supabase/site-texts";
+import type { SiteTextKey } from "@/lib/validations/site-texts";
+
+export const revalidate = 300;
+
+const SECTOR_TEXT_KEYS: Record<
+  string,
+  { tagline: SiteTextKey; description: SiteTextKey }
+> = {
+  "park-pumps": {
+    tagline: "sectors.pumps_tagline",
+    description: "sectors.pumps_description",
+  },
+  "park-contracting": {
+    tagline: "sectors.contracting_tagline",
+    description: "sectors.contracting_description",
+  },
+  "park-real-estate": {
+    tagline: "sectors.real_estate_tagline",
+    description: "sectors.real_estate_description",
+  },
+};
 
 export async function generateMetadata({
   params,
@@ -45,9 +67,10 @@ export default async function AboutPage({
   if (!isValidLocale(locale)) notFound();
   const isRtl = locale === "ar";
   const Arrow = isRtl ? ArrowLeft : ArrowRight;
-  const [{ contact }, mergedProjects] = await Promise.all([
+  const [{ contact }, mergedProjects, siteTexts] = await Promise.all([
     getPublicSiteContent(),
     getMergedProjects(),
+    getSiteTexts(),
   ]);
 
   const workforceStats = [
@@ -84,7 +107,7 @@ export default async function AboutPage({
         locale={locale}
         eyebrow={isRtl ? "الملف المؤسسي · منذ 1989" : "CORPORATE PROFILE · EST. 1989"}
         title={isRtl ? "عن مجموعة بارك المتحدة" : "About United Park Group"}
-        description={isRtl ? COMPANY_INFO.whoWeAreAr : COMPANY_INFO.whoWeAreEn}
+        description={siteTexts["home.identity_paragraph"][locale]}
         breadcrumbLabel={isRtl ? "من نحن" : "About Us"}
         metaBadge={
           isRtl
@@ -101,9 +124,7 @@ export default async function AboutPage({
               {isRtl ? "تاريخ التأسيس والمسيرة" : "OUR HERITAGE & NETWORK"}
             </p>
             <h2 className="mt-3 text-2xl font-bold text-[#0F2036] sm:text-3xl">
-              {isRtl
-                ? "أكثر من 35 عاماً من الخبرة الهندسية وتنفيذ المشاريع بالمملكة"
-                : "Over 35 Years Serving Saudi Infrastructure & Industrial Growth"}
+              {siteTexts["about.heritage_title"][locale]}
             </h2>
 
             {/* Verified Locations Card */}
@@ -148,10 +169,10 @@ export default async function AboutPage({
 
           <div className="space-y-6 lg:col-span-7">
             <p className="text-[15px] leading-relaxed text-[#465466]">
-              {isRtl ? COMPANY_INFO.whoWeAreAr : COMPANY_INFO.whoWeAreEn}
+              {siteTexts["home.identity_paragraph"][locale]}
             </p>
             <p className="text-[15px] leading-relaxed text-[#465466]">
-              {isRtl ? COMPANY_INFO.historyAr : COMPANY_INFO.historyEn}
+              {siteTexts["about.history_paragraph"][locale]}
             </p>
 
             <div className="grid grid-cols-1 gap-6 border-t border-[#DCE1E8] pt-8 sm:grid-cols-2">
@@ -160,7 +181,7 @@ export default async function AboutPage({
                   {isRtl ? "الرؤية المؤسسية" : "OUR VISION"}
                 </p>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#0F2036]">
-                  {isRtl ? COMPANY_INFO.visionAr : COMPANY_INFO.visionEn}
+                  {siteTexts["home.vision"][locale]}
                 </p>
               </div>
               <div className="border border-[#DCE1E8] bg-[#F7F8FA] p-6">
@@ -168,7 +189,7 @@ export default async function AboutPage({
                   {isRtl ? "الرسالة المؤسسية" : "OUR MISSION"}
                 </p>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#0F2036]">
-                  {isRtl ? COMPANY_INFO.missionAr : COMPANY_INFO.missionEn}
+                  {siteTexts["home.mission"][locale]}
                 </p>
               </div>
             </div>
@@ -246,10 +267,18 @@ export default async function AboutPage({
                     {isRtl ? sec.nameAr : sec.nameEn}
                   </h3>
                   <p className="mt-2.5 text-xs font-medium text-[#244976]">
-                    {isRtl ? sec.taglineAr : sec.taglineEn}
+                    {SECTOR_TEXT_KEYS[sec.id]
+                      ? siteTexts[SECTOR_TEXT_KEYS[sec.id].tagline][locale]
+                      : isRtl
+                        ? sec.taglineAr
+                        : sec.taglineEn}
                   </p>
                   <p className="mt-3 text-xs leading-relaxed text-[#465466]">
-                    {isRtl ? sec.descriptionAr : sec.descriptionEn}
+                    {SECTOR_TEXT_KEYS[sec.id]
+                      ? siteTexts[SECTOR_TEXT_KEYS[sec.id].description][locale]
+                      : isRtl
+                        ? sec.descriptionAr
+                        : sec.descriptionEn}
                   </p>
                 </div>
 

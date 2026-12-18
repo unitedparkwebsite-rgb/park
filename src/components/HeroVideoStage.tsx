@@ -14,14 +14,32 @@ import { UI_COPY, type Locale } from "@/lib/i18n";
  * - Asymmetrical text scrim gradient tailored for Arabic (RTL) & English (LTR)
  * - Seamless loop with instant poster fallback on slow/stalled streams or reduced motion
  */
+export interface HeroStageTexts {
+  titleLine1: string;
+  titleLine2: string;
+  subtitle: string;
+  ctaPrimary: string;
+  ctaSecondary: string;
+  statEstablishedLabel: string;
+  statEstablishedValue: string;
+  statSectorsLabel: string;
+  statSectorsValue: string;
+  statProjectsLabel: string;
+  statProjectsValue: string;
+  statBrandsLabel: string;
+  statBrandsValue: string;
+}
+
 export function HeroVideoStage({
   locale,
   projectsCount = 90,
   partnersCount = 8,
+  heroTexts,
 }: {
   locale: Locale;
   projectsCount?: number;
   partnersCount?: number;
+  heroTexts?: HeroStageTexts;
 }) {
   const isRtl = locale === "ar";
   const copy = UI_COPY[locale];
@@ -100,8 +118,8 @@ export function HeroVideoStage({
             transition={{ duration: 0.65, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
             className="text-[26px] font-bold tracking-tight text-white leading-[1.22] drop-shadow-[0_2px_14px_rgba(15,32,54,0.7)] sm:text-[32px] md:text-[40px] lg:text-[48px] lg:leading-[1.2]"
           >
-            <span className="block">{copy.heroTitleLine1}</span>
-            <span className="block mt-1 sm:mt-1.5 text-[#E2E4E3]">{copy.heroTitleLine2}</span>
+            <span className="block">{heroTexts?.titleLine1 ?? copy.heroTitleLine1}</span>
+            <span className="block mt-1 sm:mt-1.5 text-[#E2E4E3]">{heroTexts?.titleLine2 ?? copy.heroTitleLine2}</span>
           </motion.h1>
 
           {/* Subtitle articulating the 3 Group Pillars — Localized Contrast Treatment */}
@@ -112,7 +130,7 @@ export function HeroVideoStage({
             className="mt-3.5 max-w-xl sm:mt-4 sm:max-w-2xl"
           >
             <p className="rounded-xs bg-[#0F2036]/40 px-3 py-2 text-[14px] leading-relaxed text-[#F1F3F5] backdrop-blur-xs [text-shadow:0_1px_8px_rgba(10,21,38,0.95),0_2px_16px_rgba(10,21,38,0.8)] border-s-2 border-[#244976]/70 sm:text-[15px] lg:text-[16px] lg:leading-[1.65]">
-              {copy.heroSubtitle}
+              {heroTexts?.subtitle ?? copy.heroSubtitle}
             </p>
           </motion.div>
 
@@ -127,14 +145,14 @@ export function HeroVideoStage({
               href={`/${locale}/projects`}
               className="inline-flex min-h-[44px] items-center gap-2.5 bg-white px-5 text-sm font-semibold text-[#0F2036] shadow-sm transition-all duration-200 hover:bg-[#E2E4E3] hover:shadow-md active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white sm:h-11 sm:px-6"
             >
-              <span>{copy.heroCtaPrimary}</span>
+              <span>{heroTexts?.ctaPrimary ?? copy.heroCtaPrimary}</span>
               <Arrow className="h-4 w-4 shrink-0" />
             </Link>
             <Link
               href={`/${locale}/businesses`}
               className="inline-flex min-h-[44px] items-center gap-2 border border-white/40 bg-[#0F2036]/40 px-5 text-sm font-semibold text-white backdrop-blur-xs transition-all duration-200 hover:border-white hover:bg-[#244976]/70 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white sm:h-11 sm:px-6"
             >
-              <span>{copy.heroCtaSecondary}</span>
+              <span>{heroTexts?.ctaSecondary ?? copy.heroCtaSecondary}</span>
             </Link>
           </motion.div>
         </div>
@@ -145,36 +163,39 @@ export function HeroVideoStage({
         <div className="mx-auto grid max-w-[1360px] grid-cols-2 divide-x divide-white/12 rtl:divide-x-reverse sm:grid-cols-4">
           <div className="px-5 py-2.5 sm:px-6 sm:py-3 lg:px-10">
             <p className="font-mono-tech text-[12px] uppercase tracking-wider text-[#B4B8BB] sm:text-[10.5px]">
-              {isRtl ? "سنة التأسيس" : "ESTABLISHED"}
+              {heroTexts?.statEstablishedLabel ?? (isRtl ? "سنة التأسيس" : "ESTABLISHED")}
             </p>
             <p className="mt-0.5 text-[13px] font-semibold text-white sm:text-[15px]">
-              {isRtl ? "1989 · جدة" : "1989 · Jeddah"}
+              {heroTexts?.statEstablishedValue ?? (isRtl ? "1989 · جدة" : "1989 · Jeddah")}
             </p>
           </div>
           <div className="px-5 py-2.5 sm:px-6 sm:py-3 lg:px-10">
             <p className="font-mono-tech text-[12px] uppercase tracking-wider text-[#B4B8BB] sm:text-[10.5px]">
-              {isRtl ? "قطاعات المجموعة" : "CORE SECTORS"}
+              {heroTexts?.statSectorsLabel ?? (isRtl ? "قطاعات المجموعة" : "CORE SECTORS")}
             </p>
             <p className="mt-0.5 text-[12px] font-semibold text-white sm:text-[13.5px]">
-              {isRtl
-                ? "المضخات · المقاولات · العقار"
-                : "Pumps · Contracting · Real Estate"}
+              {heroTexts?.statSectorsValue ??
+                (isRtl
+                  ? "المضخات · المقاولات · العقار"
+                  : "Pumps · Contracting · Real Estate")}
             </p>
           </div>
           <div className="border-t border-white/12 px-5 py-2.5 sm:border-t-0 sm:px-6 sm:py-3 lg:px-10">
             <p className="font-mono-tech text-[12px] uppercase tracking-wider text-[#B4B8BB] sm:text-[10.5px]">
-              {isRtl ? "سجل المشاريع" : "PROJECT REGISTRY"}
+              {heroTexts?.statProjectsLabel ?? (isRtl ? "سجل المشاريع" : "PROJECT REGISTRY")}
             </p>
             <p className="mt-0.5 text-[13px] font-semibold text-white sm:text-[15px]">
-              {isRtl ? `${projectsCount} سجلاً هندسياً بالمملكة` : `${projectsCount} Project Records in KSA`}
+              {heroTexts?.statProjectsValue ??
+                (isRtl ? `${projectsCount} سجلاً هندسياً بالمملكة` : `${projectsCount} Project Records in KSA`)}
             </p>
           </div>
           <div className="border-t border-white/12 px-5 py-2.5 sm:border-t-0 sm:px-6 sm:py-3 lg:px-10">
             <p className="font-mono-tech text-[12px] uppercase tracking-wider text-[#B4B8BB] sm:text-[10.5px]">
-              {isRtl ? "علامات التصنيع" : "GLOBAL BRANDS"}
+              {heroTexts?.statBrandsLabel ?? (isRtl ? "علامات التصنيع" : "GLOBAL BRANDS")}
             </p>
             <p className="mt-0.5 text-[13px] font-semibold text-white sm:text-[15px]">
-              {isRtl ? `${partnersCount} علامات تصنيع عالمية` : `${partnersCount} Manufacturing Leaders`}
+              {heroTexts?.statBrandsValue ??
+                (isRtl ? `${partnersCount} علامات تصنيع عالمية` : `${partnersCount} Manufacturing Leaders`)}
             </p>
           </div>
         </div>

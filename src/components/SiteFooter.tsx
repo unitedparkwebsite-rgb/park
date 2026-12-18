@@ -34,12 +34,14 @@ export function SiteFooter({
   socialLinks = OFFICIAL_SOCIAL_ACCOUNTS,
   showArticlesNav = false,
   projectsCount = PROJECTS.length,
+  footerDescription,
 }: {
   locale: Locale;
   contact?: SiteContactContent;
   socialLinks?: readonly SocialAccountLink[];
   showArticlesNav?: boolean;
   projectsCount?: number;
+  footerDescription?: string;
 }) {
   const isRtl = locale === "ar";
   const ArrowIcon = isRtl ? ArrowUpLeft : ArrowUpRight;
@@ -60,9 +62,10 @@ export function SiteFooter({
             />
             <div className="hidden h-10 w-px bg-[#DCE1E8] sm:block" />
             <p className="max-w-md text-sm leading-relaxed text-[#465466]">
-              {isRtl
-                ? "شركة هندسية ومؤسسية متخصصة في أنظمة الضخ ومعالجة المياه والمقاولات والتطوير العقاري في المملكة العربية السعودية منذ عام 1989."
-                : "Integrated Saudi engineering and corporate group specializing in pumping systems, contracting, and strategic real estate since 1989."}
+              {footerDescription ??
+                (isRtl
+                  ? "شركة هندسية ومؤسسية متخصصة في أنظمة الضخ ومعالجة المياه والمقاولات والتطوير العقاري في المملكة العربية السعودية منذ عام 1989."
+                  : "Integrated Saudi engineering and corporate group specializing in pumping systems, contracting, and strategic real estate since 1989.")}
             </p>
           </div>
           <Link
