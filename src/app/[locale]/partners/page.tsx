@@ -6,14 +6,12 @@ import { PartnersDirectoryClient } from "@/components/PartnersDirectoryClient";
 import { SubpageHeader } from "@/components/SubpageHeader";
 import {
   CLIENT_COMMITMENTS,
-  CLIENTS,
-  CONTRACTING_PARTNERS,
-  ENGINEERING_CONSULTANTS,
-  GOVERNMENT_ENTITIES,
-  PARTNERS,
 } from "@/data/company";
 import { isValidLocale } from "@/lib/i18n";
+import { getMergedPartnersDirectory } from "@/lib/supabase/partners";
 import { getMergedProjects } from "@/lib/supabase/projects";
+
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -41,7 +39,10 @@ export default async function PartnersPage({
   if (!isValidLocale(locale)) notFound();
   const isRtl = locale === "ar";
   const Arrow = isRtl ? ArrowLeft : ArrowRight;
-  const mergedProjects = await getMergedProjects();
+  const [mergedProjects, directory] = await Promise.all([
+    getMergedProjects(),
+    getMergedPartnersDirectory(),
+  ]);
 
   return (
     <>
@@ -57,12 +58,19 @@ export default async function PartnersPage({
         breadcrumbLabel={isRtl ? "الشركاء والعملاء" : "Partners & Clients"}
         metaBadge={
           isRtl
-            ? `${CLIENTS.length} عميلاً · ${PARTNERS.length} مصنعاً · ${ENGINEERING_CONSULTANTS.length} استشارياً · ${CONTRACTING_PARTNERS.length} مقاولاً · ${GOVERNMENT_ENTITIES.length} جهة حكومية`
-            : `${CLIENTS.length} CLIENTS · ${PARTNERS.length} BRANDS · ${ENGINEERING_CONSULTANTS.length} CONSULTANTS · ${CONTRACTING_PARTNERS.length} CONTRACTORS · ${GOVERNMENT_ENTITIES.length} GOV. ENTITIES`
+            ? `${directory.clients.length} عميلاً · ${directory.manufacturers.length} مصنعاً · ${directory.engineeringConsultants.length} استشارياً · ${directory.contractingPartners.length} مقاولاً · ${directory.governmentEntities.length} جهة حكومية`
+            : `${directory.clients.length} CLIENTS · ${directory.manufacturers.length} BRANDS · ${directory.engineeringConsultants.length} CONSULTANTS · ${directory.contractingPartners.length} CONTRACTORS · ${directory.governmentEntities.length} GOV. ENTITIES`
         }
       />
 
-      <PartnersDirectoryClient locale={locale} />
+      <PartnersDirectoryClient
+        locale={locale}
+        clients={directory.clients}
+        manufacturers={directory.manufacturers}
+        consultants={directory.engineeringConsultants}
+        contractors={directory.contractingPartners}
+        governmentEntities={directory.governmentEntities}
+      />
 
       {/* 6. CLIENT COMMITMENTS & CONVERSION */}
       <section className="bg-[#F7F8FA] py-14 sm:py-20">

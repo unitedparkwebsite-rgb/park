@@ -7,7 +7,6 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { HeroBackgroundMedia } from "@/components/HeroBackgroundMedia";
 import { HERO_VIDEO_CONFIG } from "@/config/media";
 import { UI_COPY, type Locale } from "@/lib/i18n";
-import { PARTNERS } from "@/data/company";
 
 /**
  * Dedicated Cinematic Hero Video Stage — Phase 2 Production
@@ -18,9 +17,11 @@ import { PARTNERS } from "@/data/company";
 export function HeroVideoStage({
   locale,
   projectsCount = 90,
+  partnersCount = 8,
 }: {
   locale: Locale;
   projectsCount?: number;
+  partnersCount?: number;
 }) {
   const isRtl = locale === "ar";
   const copy = UI_COPY[locale];
@@ -173,7 +174,7 @@ export function HeroVideoStage({
               {isRtl ? "علامات التصنيع" : "GLOBAL BRANDS"}
             </p>
             <p className="mt-0.5 text-[13px] font-semibold text-white sm:text-[15px]">
-              {isRtl ? `${PARTNERS.length} علامات تصنيع عالمية` : `${PARTNERS.length} Manufacturing Leaders`}
+              {isRtl ? `${partnersCount} علامات تصنيع عالمية` : `${partnersCount} Manufacturing Leaders`}
             </p>
           </div>
         </div>

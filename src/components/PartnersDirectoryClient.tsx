@@ -11,17 +11,13 @@ import {
   Search,
   X,
 } from "lucide-react";
-import {
-  CLIENTS,
-  CONTRACTING_PARTNERS,
-  ENGINEERING_CONSULTANTS,
-  GOVERNMENT_ENTITIES,
-  PARTNERS,
-  type ClientInfo,
-  type EntityDirectoryItem,
-  type PartnerInfo,
+import type {
+  ClientInfo,
+  EntityDirectoryItem,
+  PartnerInfo,
 } from "@/data/company";
 import type { Locale } from "@/lib/i18n";
+import { resolvePartnerImageSrc } from "@/lib/validations/partners-cms";
 
 type DirectoryTab =
   | "all"
@@ -126,7 +122,21 @@ function matchesQuery(
 const CARD_SURFACE_CLASSES =
   "group relative -mt-px -ms-px flex flex-col justify-between border border-[#DCE1E8] bg-white p-6 transition-colors duration-150 ease-out motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:z-10 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[#B8C4D4] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#FAFBFD]";
 
-export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
+export function PartnersDirectoryClient({
+  locale,
+  clients,
+  manufacturers,
+  consultants,
+  contractors,
+  governmentEntities,
+}: {
+  locale: Locale;
+  clients: readonly ClientInfo[];
+  manufacturers: readonly PartnerInfo[];
+  consultants: readonly EntityDirectoryItem[];
+  contractors: readonly EntityDirectoryItem[];
+  governmentEntities: readonly EntityDirectoryItem[];
+}) {
   const isRtl = locale === "ar";
   const [activeTab, setActiveTab] = useState<DirectoryTab>("all");
   const [query, setQuery] = useState("");
@@ -135,7 +145,7 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
 
   const filteredClients = useMemo<ClientInfo[]>(
     () =>
-      CLIENTS.filter((c) =>
+      clients.filter((c) =>
         matchesQuery(q, [
           c.nameEn,
           c.nameAr,
@@ -145,12 +155,12 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
           c.badgeAr,
         ])
       ),
-    [q]
+    [clients, q]
   );
 
   const filteredPartners = useMemo<PartnerInfo[]>(
     () =>
-      PARTNERS.filter((p) =>
+      manufacturers.filter((p) =>
         matchesQuery(q, [
           p.name,
           p.nameAr,
@@ -162,12 +172,12 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
           p.statusBadgeAr,
         ])
       ),
-    [q]
+    [manufacturers, q]
   );
 
   const filteredConsultants = useMemo<EntityDirectoryItem[]>(
     () =>
-      ENGINEERING_CONSULTANTS.filter((c) =>
+      consultants.filter((c) =>
         matchesQuery(q, [
           c.nameEn,
           c.nameAr,
@@ -179,12 +189,12 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
           c.relationshipAr,
         ])
       ),
-    [q]
+    [consultants, q]
   );
 
   const filteredContractors = useMemo<EntityDirectoryItem[]>(
     () =>
-      CONTRACTING_PARTNERS.filter((c) =>
+      contractors.filter((c) =>
         matchesQuery(q, [
           c.nameEn,
           c.nameAr,
@@ -196,12 +206,12 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
           c.relationshipAr,
         ])
       ),
-    [q]
+    [contractors, q]
   );
 
   const filteredGov = useMemo<EntityDirectoryItem[]>(
     () =>
-      GOVERNMENT_ENTITIES.filter((g) =>
+      governmentEntities.filter((g) =>
         matchesQuery(q, [
           g.nameEn,
           g.nameAr,
@@ -211,15 +221,15 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
           g.relationshipAr,
         ])
       ),
-    [q]
+    [governmentEntities, q]
   );
 
   const totalDirectoryCount =
-    CLIENTS.length +
-    PARTNERS.length +
-    ENGINEERING_CONSULTANTS.length +
-    CONTRACTING_PARTNERS.length +
-    GOVERNMENT_ENTITIES.length;
+    clients.length +
+    manufacturers.length +
+    consultants.length +
+    contractors.length +
+    governmentEntities.length;
 
   const tabs: Array<{
     key: DirectoryTab;
@@ -237,31 +247,31 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
       key: "clients",
       labelAr: "العملاء وجهات الاعتماد",
       labelEn: "Clients & Approvals",
-      count: CLIENTS.length,
+      count: clients.length,
     },
     {
       key: "manufacturers",
       labelAr: "علامات التصنيع",
       labelEn: "Manufacturers",
-      count: PARTNERS.length,
+      count: manufacturers.length,
     },
     {
       key: "consultants",
       labelAr: "المكاتب الاستشارية الهندسية",
       labelEn: "Engineering Consultants",
-      count: ENGINEERING_CONSULTANTS.length,
+      count: consultants.length,
     },
     {
       key: "contractors",
       labelAr: "شركات المقاولات والتعاون",
       labelEn: "Contracting Companies",
-      count: CONTRACTING_PARTNERS.length,
+      count: contractors.length,
     },
     {
       key: "government",
       labelAr: "الجهات الحكومية",
       labelEn: "Government Entities",
-      count: GOVERNMENT_ENTITIES.length,
+      count: governmentEntities.length,
     },
   ];
 
@@ -438,6 +448,7 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
               {filteredClients.map((client) => {
                 const primaryName = isRtl ? client.nameAr : client.nameEn;
                 const secondaryName = isRtl ? client.nameEn : client.nameAr;
+                const logoImg = resolvePartnerImageSrc(client.logo);
                 return (
                   <article
                     key={client.id}
@@ -452,13 +463,14 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
                       </div>
 
                       <div className="mt-4 flex h-24 w-full items-center justify-center bg-white px-4 py-2">
-                        {client.logo ? (
+                        {logoImg.isValid ? (
                           <Image
-                            src={client.logo}
+                            src={logoImg.src}
                             alt={primaryName}
                             width={240}
                             height={96}
                             sizes="240px"
+                            {...(logoImg.unoptimized ? { unoptimized: true } : {})}
                             className={getLogoImgClass(client.id)}
                           />
                         ) : (
@@ -535,6 +547,7 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
                   ? partner.nameAr ?? partner.name
                   : partner.name;
                 const secondaryName = isRtl ? partner.name : partner.nameAr;
+                const logoImg = resolvePartnerImageSrc(partner.logo);
                 return (
                   <article
                     key={partner.id}
@@ -558,13 +571,14 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
                       </div>
 
                       <div className="flex h-24 w-full items-center justify-center bg-white px-4 py-2">
-                        {partner.logo ? (
+                        {logoImg.isValid ? (
                           <Image
-                            src={partner.logo}
+                            src={logoImg.src}
                             alt={primaryName}
                             width={220}
                             height={96}
                             sizes="220px"
+                            {...(logoImg.unoptimized ? { unoptimized: true } : {})}
                             className={getLogoImgClass(partner.id)}
                           />
                         ) : (
@@ -641,6 +655,7 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
                 const primaryName = isRtl ? cons.nameAr : cons.nameEn;
                 const secondaryName = isRtl ? cons.nameEn : cons.nameAr;
                 const cardNote = isRtl ? cons.cardNoteAr : cons.cardNoteEn;
+                const logoImg = resolvePartnerImageSrc(cons.logo);
                 return (
                   <article
                     key={cons.id}
@@ -649,13 +664,14 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
                   >
                     <div>
                       <div className="flex h-24 w-full items-center justify-center bg-white px-4 py-2">
-                        {cons.logo ? (
+                        {logoImg.isValid ? (
                           <Image
-                            src={cons.logo}
+                            src={logoImg.src}
                             alt={primaryName}
                             width={220}
                             height={96}
                             sizes="220px"
+                            {...(logoImg.unoptimized ? { unoptimized: true } : {})}
                             className={getLogoImgClass(cons.id)}
                           />
                         ) : (
@@ -745,6 +761,7 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
                 const cardNote = isRtl
                   ? contractor.cardNoteAr
                   : contractor.cardNoteEn;
+                const logoImg = resolvePartnerImageSrc(contractor.logo);
                 return (
                   <article
                     key={contractor.id}
@@ -753,13 +770,14 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
                   >
                     <div>
                       <div className="flex h-24 w-full items-center justify-center bg-white px-4 py-2">
-                        {contractor.logo ? (
+                        {logoImg.isValid ? (
                           <Image
-                            src={contractor.logo}
+                            src={logoImg.src}
                             alt={primaryName}
                             width={220}
                             height={96}
                             sizes="220px"
+                            {...(logoImg.unoptimized ? { unoptimized: true } : {})}
                             className={getLogoImgClass(contractor.id)}
                           />
                         ) : (
@@ -839,6 +857,7 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
               {filteredGov.map((gov) => {
                 const primaryName = isRtl ? gov.nameAr : gov.nameEn;
                 const secondaryName = isRtl ? gov.nameEn : gov.nameAr;
+                const logoImg = resolvePartnerImageSrc(gov.logo);
                 return (
                   <article
                     key={gov.id}
@@ -847,13 +866,14 @@ export function PartnersDirectoryClient({ locale }: { locale: Locale }) {
                   >
                     <div>
                       <div className="flex h-24 w-full items-center justify-center bg-white px-4 py-2">
-                        {gov.logo ? (
+                        {logoImg.isValid ? (
                           <Image
-                            src={gov.logo}
+                            src={logoImg.src}
                             alt={primaryName}
                             width={240}
                             height={96}
                             sizes="240px"
+                            {...(logoImg.unoptimized ? { unoptimized: true } : {})}
                             className={getLogoImgClass(gov.id)}
                           />
                         ) : (
