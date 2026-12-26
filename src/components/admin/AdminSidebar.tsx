@@ -8,6 +8,7 @@ import {
   Inbox,
   BarChart3,
   FileEdit,
+  KeyRound,
   Menu,
   X,
   ExternalLink,
@@ -60,6 +61,12 @@ export function AdminSidebar({
       href: "/admin/content",
       label: "المحتوى",
       icon: FileEdit,
+      badge: null as number | null,
+    },
+    {
+      href: "/admin/settings",
+      label: "إعدادات الحساب",
+      icon: KeyRound,
       badge: null as number | null,
     },
   ];
