@@ -110,6 +110,24 @@ export function formatAttachmentsCountAr(count: number): string {
   return `${n} مرفقًا`;
 }
 
+export function formatVisitsCountAr(count: number): string {
+  const n = Math.max(0, Math.floor(count));
+  if (n === 0) return "لا توجد زيارات";
+  if (n === 1) return "زيارة واحدة";
+  if (n === 2) return "زيارتان";
+  if (n <= 10) return `${n} زيارات`;
+  return `${n} زيارة`;
+}
+
+export function formatVisitorsCountAr(count: number): string {
+  const n = Math.max(0, Math.floor(count));
+  if (n === 0) return "لا يوجد زوار";
+  if (n === 1) return "زائر واحد";
+  if (n === 2) return "زائران";
+  if (n <= 10) return `${n} زوار`;
+  return `${n} زائرًا`;
+}
+
 export const SECTOR_DESCRIPTIONS: Record<string, string> = {
   "park-pumps": "حلول متكاملة لأنظمة الضخ، محطات الرفع، وشبكات المياه والري",
   "park-contracting":
