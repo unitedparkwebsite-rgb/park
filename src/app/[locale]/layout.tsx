@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LocaleDocumentSync } from "@/components/LocaleDocumentSync";
+import { PageViewTracker } from "@/components/PageViewTracker";
 import { MotionProvider } from "@/components/MotionProvider";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -57,6 +58,7 @@ export default async function LocaleLayout({
   return (
     <div dir={dir} lang={locale} className="flex min-h-dvh flex-col">
       <LocaleDocumentSync locale={locale} />
+      <PageViewTracker locale={locale} />
       <MotionProvider>
         <SiteHeader
           locale={locale}

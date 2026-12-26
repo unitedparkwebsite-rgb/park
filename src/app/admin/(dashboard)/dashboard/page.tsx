@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { AlertTriangle, ChevronLeft } from "lucide-react";
@@ -5,6 +6,10 @@ import { requireAdmin } from "@/lib/supabase/admin-auth";
 import { getDashboardData } from "@/lib/supabase/admin-dashboard-insights";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { DashboardKpiGrid } from "@/components/admin/DashboardKpiGrid";
+import {
+  DashboardAnalyticsWidget,
+  DashboardAnalyticsWidgetSkeleton,
+} from "@/components/admin/DashboardAnalyticsWidget";
 import { SectorDonutChart } from "@/components/admin/SectorDonutChart";
 import { RecentRequestsTable } from "@/components/admin/RecentRequestsTable";
 import { DashboardBottomSections } from "@/components/admin/DashboardBottomSections";
@@ -63,6 +68,11 @@ export default async function AdminDashboardPage() {
 
         {/* 4 Summary Cards with count-up, 14-day sparklines, and weekly trend */}
         <DashboardKpiGrid stats={stats} insights={insights} />
+
+        {/* Built-in Visitor Analytics Summary (streamed via Suspense) */}
+        <Suspense fallback={<DashboardAnalyticsWidgetSkeleton />}>
+          <DashboardAnalyticsWidget />
+        </Suspense>
 
         {/* Sector Donut + Recent Requests Table */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
